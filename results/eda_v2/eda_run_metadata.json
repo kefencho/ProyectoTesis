@@ -1,0 +1,12 @@
+{
+  "fecha_hora_utc": "2026-11-27T05:41:09+00:00",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "plataforma": "Windows-10-10.0.26100-SP0",
+  "pandas": "3.0.6",
+  "numpy": "2.4.6",
+  "semilla": 31,
+  "data_dir": "c:\\Users\\Kencho\\Desktop\\MaestriaIA\\Trabajo Investigacion II\\Repositorio\\ProyectoTesis\\data\\raw\\ONPE_2026\\Peru",
+  "output_dir": "c:\\Users\\Kencho\\Desktop\\MaestriaIA\\Trabajo Investigacion II\\Repositorio\\ProyectoTesis\\results\\eda_v2",
+  "cantidad_archivos_json": 4450,
+  "sha256_conjunto_archivos": "683c3d80c73463e1d13a38f730a7959886857b1156e88f6af2a0dc537a6111e9"
+}

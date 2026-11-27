@@ -125,7 +125,11 @@ El flujo de ejecución previsto consta de las siguientes etapas:
 
     Presentación de los resultados en lenguaje natural junto con la consulta SQL generada. Evaluación del sistema mediante un conjunto de 100 preguntas analíticas y las métricas definidas en el diseño metodológico.
 
-Los comandos específicos de ejecución se documentarán cuando los módulos correspondientes estén implementados.
+El flujo interactivo del experimento y sus comandos se describen en el notebook 03 y en el protocolo experimental enlazado más adelante.
+
+## 🧪 Experimento Baseline y variantes
+
+El notebook [`03_Experimento_Baseline_Variantes_Text_to_SQL.ipynb`](notebooks/03_Experimento_Baseline_Variantes_Text_to_SQL.ipynb) es la interfaz recomendada para ejecutar el piloto de forma visible y revisar cada etapa. Reutiliza la lógica en `src/` y compara B0, V1 y V2 con el mismo modelo. También se ofrece `scripts/run_experiment.py` para ejecución desde terminal. Antes de ejecutar, configura `.env` con la clave de API y la contraseña local de PostgreSQL (`PGUSER=postgres`). La corrida del modelo puede generar cargos.
 
 ---
 

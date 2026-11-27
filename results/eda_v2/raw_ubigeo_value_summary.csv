@@ -1,0 +1,9 @@
+﻿archivo,campo,valores_distintos,valor_mas_frecuente,repeticiones_valor_mas_frecuente
+totales.json,data.idUbigeoDepartamento,1,140000,2113
+totales.json,data.idUbigeoProvincia,1,140100,2113
+totales.json,data.idUbigeoDistrito,1,140101,2113
+totales.json,data.idUbigeoDistritoElectoral,1,15,2113
+totales_nacional.json,data.idUbigeoDepartamento,1,140000,1
+totales_nacional.json,data.idUbigeoProvincia,1,140100,1
+totales_nacional.json,data.idUbigeoDistrito,1,140101,1
+totales_nacional.json,data.idUbigeoDistritoElectoral,1,15,1

@@ -1,0 +1,14 @@
+﻿tabla,granularidad,clave_logica
+catalogo_departamento,Una fila por departamento,ubigeo_departamento
+catalogo_provincia,Una fila por provincia,ubigeo_provincia
+catalogo_distrito,Una fila por distrito,ubigeo_distrito
+catalogo_geografia,Jerarquía distrito–provincia–departamento,ubigeo_distrito
+conciliacion_votos_x_niveles,Comparación de sumas de votos frente a totales ONPE por nivel y Perú,nivel_territorial + UBIGEO cuando corresponde
+votos_nacional,Una fila por Perú y organización política,nivel_territorial + codigo_organizacion
+totales_nacional,"Totales publicados para Perú, sin UBIGEO",nivel_territorial
+votos_territorial_fuente,Una fila por organización en cada ámbito territorial de origen,source_file + codigo_organizacion
+votos_distrito,Una fila por distrito y organización política,ubigeo_distrito + codigo_organizacion
+totales_distrito,Totales y atributos derivados por distrito,ubigeo_distrito
+votos_provincia,Votos agregados por provincia y organización,ubigeo_provincia + codigo_organizacion
+votos_departamento,Votos agregados por departamento y organización,ubigeo_departamento + codigo_organizacion
+distritos_ganados_por_departamento,Cantidad de distritos ganados por organización en cada departamento,ubigeo_departamento + codigo_organizacion

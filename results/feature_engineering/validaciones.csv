@@ -1,8 +1,11 @@
 ﻿validacion,resultado,detalle
-UBIGEO único en dim_departamento,OK,"Filas=25, únicos=25"
-UBIGEO único en dim_provincia,OK,"Filas=196, únicos=196"
-UBIGEO único en dim_distrito,OK,"Filas=1892, únicos=1892"
-Resultados vinculados a catálogo geográfico,REVISAR,Filas sin departamento asociado=76068
-Conciliación de votos por distrito,OK,Distritos conciliados=2113; con diferencias=0
+UBIGEO único en catalogo_departamento,OK,"Filas=25, únicos=25"
+UBIGEO único en catalogo_provincia,OK,"Filas=196, únicos=196"
+UBIGEO único en catalogo_distrito,OK,"Filas=1892, únicos=1892"
+Resultados vinculados a catálogo geográfico,OK,Filas sin departamento asociado=0
+Conciliación de totales por nivel y Perú,OK,Comparaciones correctas=2114; con diferencias=0
+Conciliación de votos por distrito,OK,Distritos conciliados=1892; con diferencias=0
 Votos no negativos,OK,Se revisa que los votos por organización no sean negativos.
 "Cuotas de voto dentro del rango [0, 1]",OK,La cuota se calcula como votos de organización / votos válidos del distrito.
+Totales por distrito limitados a ese nivel,OK,Distritos en tabla=1892
+Perú sin UBIGEO asignado,OK,Los códigos territoriales nacionales se mantienen nulos; no se reutilizan los valores de ONPE.

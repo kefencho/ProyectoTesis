@@ -1,0 +1,24 @@
+{
+    "success": true,
+    "message": "",
+    "data": {
+        "actasContabilizadas": 100.0,
+        "contabilizadas": 71,
+        "totalActas": 71,
+        "participacionCiudadana": 80.674,
+        "actasEnviadasJee": 0.0,
+        "enviadasJee": 0,
+        "actasPendientesJee": 0.0,
+        "pendientesJee": 0,
+        "fechaActualizacion": 1781884800569,
+        "idUbigeoDepartamento": "050000",
+        "idUbigeoProvincia": "050100",
+        "idUbigeoDistrito": "050103",
+        "idUbigeoDistritoElectoral": null,
+        "totalVotosEmitidos": 16727,
+        "totalVotosValidos": 14116,
+        "porcentajeVotosEmitidos": 100,
+        "porcentajeVotosValidos": 100,
+        "idUbigeoDistritoElectoral_original": 15
+    }
+}

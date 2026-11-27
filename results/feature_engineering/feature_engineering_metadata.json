@@ -1,5 +1,5 @@
 {
-  "fecha_ejecucion": "2026-11-13T02:09:49",
+  "fecha_ejecucion": "2026-11-27T02:38:07",
   "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
   "plataforma": "Windows-10-10.0.26100-SP0",
   "pandas": "3.0.6",
@@ -12,36 +12,62 @@
     "totales": 2113,
     "departamentos": 25,
     "provincias": 196,
-    "distritos": 1892
+    "distritos": 1892,
+    "participantes_nacional": 36,
+    "totales_nacional": 1
   },
-  "sha256_conjunto_json": "57f1c04bbae4c4e066bdbe9879521a56bab2442f5d5569ac8aeec87ed14d4058",
-  "filas_fact_votos_distrito": 76068,
-  "filas_fact_totales_distrito": 2113,
+  "sha256_conjunto_json": "156e95f63198ecc60253fe254779beddcd1c2c78b649923c1c04b413a29b4a41",
+  "filas_votos_distrito": 68112,
+  "filas_totales_distrito": 1892,
+  "cantidad_tablas_exportadas": 16,
+  "tablas_exportadas": [
+    "catalogo_departamento",
+    "catalogo_provincia",
+    "catalogo_distrito",
+    "catalogo_geografia",
+    "votos_nacional",
+    "votos_territorial_fuente",
+    "totales_nacional",
+    "totales_territoriales_fuente",
+    "votos_distrito",
+    "totales_distrito",
+    "votos_provincia",
+    "votos_departamento",
+    "distritos_ganados_por_departamento",
+    "conciliacion_votos_x_niveles",
+    "validaciones",
+    "diccionario_datos"
+  ],
   "validaciones": [
     {
-      "validacion": "UBIGEO único en dim_departamento",
+      "validacion": "UBIGEO único en catalogo_departamento",
       "resultado": "OK",
       "detalle": "Filas=25, únicos=25"
     },
     {
-      "validacion": "UBIGEO único en dim_provincia",
+      "validacion": "UBIGEO único en catalogo_provincia",
       "resultado": "OK",
       "detalle": "Filas=196, únicos=196"
     },
     {
-      "validacion": "UBIGEO único en dim_distrito",
+      "validacion": "UBIGEO único en catalogo_distrito",
       "resultado": "OK",
       "detalle": "Filas=1892, únicos=1892"
     },
     {
       "validacion": "Resultados vinculados a catálogo geográfico",
-      "resultado": "REVISAR",
-      "detalle": "Filas sin departamento asociado=76068"
+      "resultado": "OK",
+      "detalle": "Filas sin departamento asociado=0"
+    },
+    {
+      "validacion": "Conciliación de totales por nivel y Perú",
+      "resultado": "OK",
+      "detalle": "Comparaciones correctas=2114; con diferencias=0"
     },
     {
       "validacion": "Conciliación de votos por distrito",
       "resultado": "OK",
-      "detalle": "Distritos conciliados=2113; con diferencias=0"
+      "detalle": "Distritos conciliados=1892; con diferencias=0"
     },
     {
       "validacion": "Votos no negativos",
@@ -52,6 +78,16 @@
       "validacion": "Cuotas de voto dentro del rango [0, 1]",
       "resultado": "OK",
       "detalle": "La cuota se calcula como votos de organización / votos válidos del distrito."
+    },
+    {
+      "validacion": "Totales por distrito limitados a ese nivel",
+      "resultado": "OK",
+      "detalle": "Distritos en tabla=1892"
+    },
+    {
+      "validacion": "Perú sin UBIGEO asignado",
+      "resultado": "OK",
+      "detalle": "Los códigos territoriales nacionales se mantienen nulos; no se reutilizan los valores de ONPE."
     }
   ]
 }
