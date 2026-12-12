@@ -8,27 +8,29 @@ Este protocolo define una comparación controlada para el sistema Text-to-SQL de
 
 | Condición | Configuración | Diferencia que se evalúa |
 |---|---|---|
-| **B0 — Baseline directo** | Una llamada al modelo recibe la pregunta, el esquema PostgreSQL de `tesis_onpe` y reglas de salida. Devuelve una consulta SQL sin análisis separado ni corrección posterior. No recibe ejemplos. | Representa la generación directa descrita en el informe. |
-| **V1 — Arquitectura propuesta** | Analiza la intención y las entidades; relaciona nombres con catálogos y UBIGEO; genera SQL; revisa sintaxis, tablas, columnas y ejecución en modo de solo lectura; corrige errores con un máximo de dos intentos; entrega respuesta y SQL. | Mide la arquitectura completa frente al Baseline. |
-| **V2 — Arquitectura sin corrección** | Mantiene el análisis de la pregunta, la vinculación con el esquema y la validación de V1. Si la consulta falla, registra el error y termina sin volver a generarla. | Aísla el aporte de la corrección iterativa. Es opcional si el profesor pide solo una variante. |
+| Condición | Recorrido | Diferencia que se evalúa |
+|---|---|---|
+| **B0 — Baseline directo** | Pregunta + esquema completo y reglas → SQL → validación de solo lectura → ejecución → comparación local | Control de generación directa; su prompt se mantiene sin cambios. |
+| **V1 — Selección y planificación** | Pregunta + esquema + diccionario de granularidad/claves → selección de tablas y columnas → plan estructurado → generación con esquema seleccionado → validación y ejecución | Mide el efecto de reducir el contexto y planificar antes de generar. |
+| **V2 — Revisión semántica** | Todo V1 → revisión semántica después de ejecutar → ante error técnico o hallazgo, una corrección como máximo → nueva validación y ejecución | Mide si la revisión semántica y una corrección condicional mejoran la equivalencia. |
 
-La variante principal para contrastar la hipótesis es **V1**. V2 se conserva como ablación para identificar si la corrección aporta mejoras y justifica el costo de llamadas adicionales.
+El revisor semántico no recibe SQL de referencia ni resultado esperado. La equivalencia con la referencia se calcula localmente y solo se usa como métrica. El veredicto del modelo revisor se registra como diagnóstico, no como verdad de referencia.
 
 ## Controles comunes
 
 - Utilizar la misma versión del modelo, proveedor, base PostgreSQL, esquema, conjunto de preguntas y reglas de seguridad en las tres condiciones.
 - Usar `gpt-6.2-sol` en B0, V1 y V2. Registrar el identificador solicitado y el modelo que reporte la API en cada corrida; congelar el identificador y la configuración antes de las 100 preguntas finales. El informe parcial no fijó un modelo; esta selección se adopta para el piloto y deberá quedar justificada en la metodología.
-- Mantener constantes los parámetros del proveedor. El ejecutor actual omite temperatura y registra que se utilizó el valor predeterminado de la API; si se decide fijar otro parámetro, se debe aplicar igual a todas las condiciones y documentarlo antes de la evaluación final.
+- Mantener constantes entre B0, V1 y V2 los parámetros del proveedor seleccionados en el ajuste: `OPENAI_REASONING_EFFORT` y `OPENAI_MAX_OUTPUT_TOKENS`. El ejecutor registra ambos valores (o indica que se usó el predeterminado de la API) para que la comparación sea reproducible.
 - Dar a las tres condiciones la descripción del mismo esquema y el mismo diccionario semántico necesario para interpretar las columnas. El Baseline lo recibe en una sola instrucción; V1 y V2 lo utilizan durante el análisis y la vinculación.
 - No incluir ejemplos de preguntas con SQL en el Baseline ni en las preguntas finales de prueba. Las preguntas de desarrollo pueden usarse para depurar las instrucciones antes de congelar la evaluación.
 - Permitir únicamente consultas de lectura sobre `tesis_onpe`. Aplicar usuario de base de datos de solo lectura y un límite de ejecución de 15 segundos.
-- En V1, limitar la corrección a dos intentos. La corrección puede usar errores de análisis o ejecución, pero nunca la respuesta SQL de referencia ni el resultado esperado.
+- Mantener B0 sin análisis separado ni reparación. V1 no corrige; V2 permite una sola corrección técnica o semántica. Ningún prompt recibe la SQL de referencia ni el resultado esperado.
 
 ## Preguntas y particiones
 
 El informe parcial establece **100 preguntas finales** distribuidas por complejidad: 30 básicas, 40 intermedias y 30 complejas. La tasa de ejecución se calculará sobre esas 100 preguntas. Las preguntas de desarrollo se mantendrán separadas y no se sumarán a la puntuación final.
 
-El archivo conserva las **24 preguntas piloto** originales: 6 de desarrollo y 18 de prueba. Ahora contiene 11 preguntas de dificultad `media` y 13 de dificultad `alta`. Reformulé las 8 preguntas que antes eran simples para que requieran comparaciones, agregaciones o rankings de varios pasos; sus consultas SQL de referencia también se actualizaron. Este piloto no reemplaza las 100 preguntas exigidas por el plan de tesis. La versión final del conjunto debe contener para cada caso: ID, pregunta, complejidad, entidades esperadas, SQL de referencia, resultado esperado y una nota sobre la intención de la consulta.
+El archivo activo contiene **50 preguntas de referencia**: 24 de desarrollo y 26 nuevas reservadas como prueba. El total es de 23 preguntas `media` y 27 `alta`. Los IDs están alineados con el conjunto (`D01`–`D24` y `T01`–`T26`); `caso_id_original` permite enlazar cada fila con las corridas históricas. Este conjunto de 50 no reemplaza las 100 preguntas exigidas por el plan de tesis. La versión final debe incluir para cada caso: ID, pregunta, complejidad, entidades esperadas, SQL de referencia, resultado esperado y nota sobre la intención de la consulta.
 
 La distribución por niveles debe cubrir, como mínimo:
 
@@ -82,19 +84,19 @@ Esta plantilla se congelará junto con el esquema visible antes de evaluar. El m
 
 ## Estado y siguiente decisión
 
-La base y el esquema están cargados. Mantengo las 24 preguntas del piloto, reformulo las 8 que eran simples y actualizo sus SQL de referencia. El conjunto activo queda con 13 preguntas altas y 11 medias. Se selecciona `gpt-6.2-sol` para el piloto de implementación; la decisión debe congelarse con la versión que reporte la API antes de ejecutar las 100 preguntas finales. Sigue pendiente completar esas 100 preguntas con sus entidades y resultados esperados. La evaluación final debe correr B0, V1 y V2 sobre exactamente los mismos casos y configuración.
+La base y el esquema están cargados. El conjunto activo tiene 50 casos: 24 de desarrollo y 26 nuevos de prueba; los 24 casos originales ya se usaron y no deben tratarse como prueba independiente. El total contiene 27 preguntas altas y 23 medias. El modelo configurado es `gpt-6.2-sol`; antes de la evaluación final se debe congelar su identificador y configuración. El conjunto piloto no sustituye las 100 preguntas finales ni incluye todavía entidades esperadas en columna estructurada.
 
 ## Ejecución del piloto
 
-La interfaz de ejecución visible está en `notebooks/03_Experimento_Baseline_Variantes_Text_to_SQL.ipynb`. El notebook explica cada etapa y muestra las preguntas, el esquema, las respuestas y las métricas. Los módulos de `src/` contienen la lógica que el notebook reutiliza; `scripts/run_experiment.py` permite ejecutar el mismo piloto desde la terminal.
+La interfaz de ejecución visible está en `notebooks/03_Experimento_Baseline_Variantes_Text_to_SQL.ipynb`. En la versión actual B0 se conserva; V1 selecciona esquema y planifica; V2 añade revisión semántica y hasta una corrección condicional. Las tablas históricas del notebook corresponden a la configuración previa y no son resultados de esta nueva definición. Los módulos de `src/` contienen la lógica que el notebook reutiliza; `scripts/run_experiment.py` permite ejecutar el mismo piloto desde la terminal.
 
-Por defecto, el notebook usa las 24 preguntas activas (media y alta). Guarda una fila por pregunta/condición en `results/experimento/`, junto con resumen y metadatos. La referencia SQL se ejecuta para formar el resultado esperado; el modelo no recibe esa referencia. La conexión usa el usuario `postgres`; las consultas se ejecutan en transacciones de solo lectura con timeout de 15 segundos. Ejecuta las celdas en orden; la celda que llama al modelo está claramente marcada y puede generar cargos API.
+Por defecto, el notebook usa las 50 preguntas activas (24 de desarrollo y 26 nuevas de prueba; todas medias o altas). Guarda una fila por pregunta/condición en `results/experimento/`, junto con resumen y metadatos. La referencia SQL se ejecuta para formar el resultado esperado; el modelo no recibe esa referencia. La conexión usa el usuario `postgres`; las consultas se ejecutan en transacciones de solo lectura con timeout de 15 segundos. Ejecuta las celdas en orden; la celda que llama al modelo está claramente marcada y puede generar cargos API.
 
 1. Instalar las dependencias actualizadas con `python -m pip install -r requirements.txt`.
 2. Copiar `.env.example` a `.env` y completar `OPENAI_API_KEY` y `PGPASSWORD` para el usuario local `postgres`.
 3. No se requiere crear un usuario PostgreSQL adicional.
 4. Desde la raíz del repositorio, ejecutar `python scripts/run_experiment.py`.
 
-Para correr solo preguntas de prueba del piloto: `python scripts/run_experiment.py --subset prueba`. `--subset desarrollo` corre únicamente los seis casos de desarrollo. No presentar el piloto como resultado final de tesis. Se ejecutan las condiciones en serie; V1 puede realizar como máximo dos correcciones por pregunta.
+Para correr solo preguntas de prueba del piloto: `python scripts/run_experiment.py --subset prueba`. `--subset desarrollo` corre los 24 casos ya usados para ajuste; `--subset prueba` corre las 26 preguntas nuevas reservadas. No presentar el piloto como resultado final de tesis. Se ejecutan las condiciones en serie. Al ejecutar las 50 preguntas, se esperan 300 llamadas base (B0: 50, V1: 100, V2: 150), más hasta 100 llamadas adicionales si todas las preguntas V2 requieren una corrección semántica y segunda revisión.
 
-El archivo piloto de 24 preguntas no contiene una lista estructurada de entidades esperadas; por eso el ejecutor deja vacía esa métrica. Para las 100 preguntas finales se añadirá el campo de entidades esperadas y se calculará su precisión antes de reportar el umbral metodológico de identificación de entidades.
+El archivo activo de 50 preguntas no contiene una lista estructurada de entidades esperadas; por eso el ejecutor deja vacía esa métrica. Para las 100 preguntas finales se añadirá el campo de entidades esperadas y se calculará su precisión antes de reportar el umbral metodológico de identificación de entidades.

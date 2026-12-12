@@ -1,0 +1,13 @@
+﻿modelo,slice,casos,aciertos,execution_accuracy_pct,ic95_inferior_pct,ic95_superior_pct,casos_resto,execution_accuracy_resto_pct,diferencia_vs_resto_pp,ic95_diferencia_inferior_pp,ic95_diferencia_superior_pp
+gpt-6.2-sol,Todas las preguntas,26,23,88.46,73.08,100.0,,,,,
+gpt-6.2-sol,Dificultad alta,14,12,85.71,64.29,100.0,12.0,91.67,-5.95,-28.57,17.86
+gpt-6.2-sol,Pide un orden explícito,10,10,100.0,100.0,100.0,16.0,81.25,18.75,0.0,37.5
+gpt-6.2-sol,4 o más columnas esperadas,13,11,84.62,61.54,100.0,13.0,92.31,-7.69,-30.77,15.38
+gpt-6.2-sol,3 o más tablas en la referencia,7,7,100.0,100.0,100.0,19.0,84.21,15.79,0.0,31.58
+gpt-6.2-sol,Usa funciones de ventana,8,7,87.5,62.5,100.0,18.0,88.89,-1.39,-31.94,22.22
+qwen3.8:27b,Todas las preguntas,26,23,88.46,73.08,100.0,,,,,
+qwen3.8:27b,Dificultad alta,14,12,85.71,64.29,100.0,12.0,91.67,-5.95,-28.57,17.86
+qwen3.8:27b,Pide un orden explícito,10,10,100.0,100.0,100.0,16.0,81.25,18.75,0.0,37.5
+qwen3.8:27b,4 o más columnas esperadas,13,12,92.31,76.92,100.0,13.0,84.62,7.69,-15.38,30.77
+qwen3.8:27b,3 o más tablas en la referencia,7,7,100.0,100.0,100.0,19.0,84.21,15.79,0.0,31.58
+qwen3.8:27b,Usa funciones de ventana,8,8,100.0,100.0,100.0,18.0,83.33,16.67,0.0,33.33

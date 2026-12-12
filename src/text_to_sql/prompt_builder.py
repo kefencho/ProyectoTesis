@@ -18,8 +18,10 @@ SEMANTICS = """Reglas de significado para los datos electorales de la tesis:
   están agregados en esas vistas.
 - votos_validos excluye votos blancos y nulos; votos emitidos los incluye.
   El porcentaje debe usar el denominador que indica la pregunta.
-- En totales_distrito, contabilizadas es la cantidad de actas contabilizadas y
-  actas_contabilizadas es el porcentaje. No intercambies estos campos.
+- En totales_distrito y totales_nacional, actas_contabilizadas es la cantidad de
+  actas contabilizadas, total_actas es la cantidad total de actas y
+  porcentaje_actas_contabilizadas es el porcentaje de avance. No intercambies
+  estos campos.
 - Usa catálogos para resolver nombres geográficos. Si un nombre se repite,
   identifica el lugar con su departamento o provincia cuando corresponda.
 - Respeta el orden, límite y tratamiento de empates que pida la pregunta. No
@@ -28,29 +30,28 @@ SEMANTICS = """Reglas de significado para los datos electorales de la tesis:
 """
 
 
-def shared_context(schema_text: str) -> str:
-    """Añade reglas semánticas comunes al esquema que ve cada condición.
+def shared_context(ddl: str, reference_values: str) -> str:
+    """Contexto común de B0, V1 y V2: esquema DDL, reglas semánticas y valores de referencia.
 
     Args:
-        schema_text: Tablas, vistas y columnas visibles en ``tesis_onpe``.
-
-    Returns:
-        Contexto con el esquema y las reglas sobre UBIGEO, Perú y votos/actas.
+        ddl: Sentencias ``CREATE TABLE/VIEW`` de ``tesis_onpe`` (ver ``schema_context``).
+        reference_values: Nombres de departamentos y organizaciones con la
+            escritura exacta de la base.
     """
-    return f"Esquema visible de consulta (solo tesis_onpe):\n{schema_text}\n\n{SEMANTICS}"
+    return ("Esquema visible de consulta (solo tesis_onpe):\n" + ddl
+            + "\n\n" + SEMANTICS + "\n" + reference_values)
 
 
-def baseline_prompt(question: str, context: str) -> str:
+def baseline_prompt(question: str, context: str, examples: str = "") -> str:
     """Construye B0, que traduce directamente la pregunta y el esquema a SQL.
 
-    B0 resuelve la interpretación y la generación en una sola llamada al modelo;
-    no recibe un análisis previo ni dispone de una etapa de reparación.
+    B0 resuelve la generación en una sola llamada, sin lista de pasos internos
+    (la planificación es el factor que V1 introduce de forma explícita). Recibe
+    los mismos ejemplos few-shot que V1/V2 para la misma pregunta.
     """
     return f"""Eres un asistente Text-to-SQL para una investigación sobre resultados
 electorales de Perú. Convierte la pregunta en una consulta PostgreSQL de solo
-lectura. Antes de escribirla, identifica internamente: (1) qué representa cada
-fila, (2) qué columnas pide la pregunta, (3) ámbito y filtros, (4) métricas y
-denominador, y (5) agrupación, orden, límite y empates.
+lectura.
 
 Usa exclusivamente las tablas, vistas y columnas del esquema proporcionado.
 Selecciona la fuente adecuada al nivel geográfico y evita sumar de nuevo datos
@@ -62,87 +63,97 @@ sin Markdown, comentarios ni explicación.
 
 {context}
 
-Pregunta: {question}
+{examples}Pregunta: {question}
 SQL:"""
 
 
-def interpretation_prompt(question: str, context: str) -> str:
-    """Pide a V1/V2 interpretar la intención y vincular entidades al esquema.
+def interpretation_prompt(question: str, context: str, dictionary: str = "") -> str:
+    """V1/V2: selecciona el esquema pertinente y formula un plan estructurado."""
+    return f"""Prepara una consulta Text-to-SQL para resultados electorales peruanos.
+Todavía no escribas SQL. La pregunta original es la autoridad. Elige tablas,
+vistas y columnas necesarias, incluidas claves para relacionarlas.
 
-    Esta llamada no debe producir SQL; su salida se entrega a la etapa siguiente.
-    """
-    return f"""Interpreta la pregunta para preparar una consulta Text-to-SQL sobre
-resultados electorales peruanos. Todavía no escribas SQL. La pregunta original
-es la autoridad: no agregues requisitos que no estén expresados o claramente
-implicados.
-
-Responde brevemente en español con estos puntos:
-1. Objetivo de la consulta.
-2. Granularidad: qué representa una fila del resultado.
-3. Columnas que deben aparecer en el resultado, solo las solicitadas.
-4. Ámbito geográfico y filtros; indica el departamento/provincia padre si hace
-   falta distinguir lugares con el mismo nombre.
-5. Métricas, cálculo y denominador del porcentaje, si corresponde.
-6. Orden, límite y manejo de empates, si se solicitan.
-7. Tablas/vistas y columnas pertinentes, con nombres exactos; menciona las
-   claves de relación necesarias.
-
-No inventes columnas ni incluyas identificadores solo como información extra.
+Devuelve únicamente JSON válido, sin Markdown, con esta estructura:
+{{
+  "objetivo": "qué responde la consulta",
+  "granularidad": "qué representa cada fila",
+  "ambito_geografico": "nivel solicitado",
+  "filtros": ["filtros"],
+  "metricas": ["métricas y denominador"],
+  "agrupacion": ["campos de agrupación"],
+  "orden_y_limite": "orden, límite y empates",
+  "seleccion_esquema": [
+    {{"tabla": "nombre exacto", "columnas": ["columna exacta", "clave necesaria"]}}
+  ]
+}}
+Usa nombres exactos del esquema. El diccionario informa granularidad y claves
+lógicas; el esquema visible determina objetos disponibles. No inventes tablas ni
+columnas. No copies ejemplos ni datos personales.
 
 {context}
 
+Diccionario de tablas del feature engineering:
+{dictionary}
+
 Pregunta: {question}
-Análisis y vinculación al esquema:"""
+JSON:"""
 
 
-def staged_sql_prompt(question: str, context: str, analysis: str) -> str:
-    """Construye el prompt que genera SQL después del análisis de V1/V2.
-
-    Args:
-        question: Pregunta original.
-        context: Esquema y reglas semánticas comunes.
-        analysis: Interpretación y campos/tablas vinculados por la etapa previa.
-    """
+def staged_sql_prompt(question: str, context: str, analysis: str, examples: str = "") -> str:
+    """Genera SQL con el plan, el subconjunto validado del esquema y los ejemplos few-shot."""
     return f"""Genera una consulta PostgreSQL de solo lectura para responder la
-pregunta original. Usa el análisis como ayuda, pero corrígelo si contradice la
-pregunta o las reglas semánticas. Antes de responder, verifica que cada fila
-tenga la granularidad solicitada, que los filtros y cálculos correspondan, y
-que el SELECT contenga solo las columnas pedidas. Las claves pueden usarse para
-relacionar o filtrar sin mostrarse en el resultado.
+pregunta original. Usa el plan como ayuda, pero corrígelo si contradice la
+pregunta o las reglas semánticas. Usa solamente los objetos del esquema
+seleccionado que aparece abajo. No inventes tablas ni columnas.
 
-Usa solo objetos y nombres exactos del esquema tesis_onpe. Evita duplicar
-agregaciones, usar un denominador incorrecto o añadir columnas auxiliares.
-Respeta el orden, límite y empates pedidos. Devuelve una sola consulta SELECT
-(puede usar CTE), sin Markdown, comentarios ni explicación.
+Verifica granularidad, filtros, cálculos, agrupación y columnas solicitadas.
+Evita duplicar agregaciones o usar un denominador incorrecto. Respeta el orden,
+límite y empates pedidos. Devuelve una sentencia SELECT (puede usar CTE), sin
+Markdown, comentarios ni explicación.
 
 {context}
 
-Pregunta: {question}
-Análisis y vinculación: {analysis}
+{examples}Pregunta: {question}
+Plan y selección: {analysis}
 SQL:"""
 
 
 def correction_prompt(question: str, context: str, analysis: str,
                       sql: str, error: str) -> str:
-    """Pide reparar SQL tras un error técnico, sin revelar la referencia.
+    """Corrige un error técnico o hallazgo semántico sin revelar la referencia."""
+    return f"""Revisa y corrige esta consulta PostgreSQL usando el diagnóstico.
+Si es técnico, corrige nombres, tipos, relaciones o sintaxis. Si es semántico,
+ajústala a la pregunta, granularidad, filtros, métricas y agrupación. No cambies
+la pregunta para hacer que el SQL parezca correcto.
 
-    Solo V1 usa este prompt. El error puede venir de la validación o de PostgreSQL;
-    una diferencia entre el resultado ejecutado y el esperado no activa esta etapa.
-    """
-    return f"""Repara el error técnico de esta consulta PostgreSQL. Conserva el
-sentido de la pregunta, su granularidad y únicamente las columnas solicitadas.
-Usa el mensaje de error para corregir nombres, tipos, relaciones o sintaxis;
-comprueba que los objetos existan en el esquema. No inventes columnas ni cambies
-la pregunta para hacer que el SQL ejecute.
-
-Esta etapa solo corrige errores de validación o ejecución. Que una consulta se
-ejecute correctamente no demuestra por sí solo que la respuesta sea correcta.
-No tienes una respuesta esperada ni SQL de referencia: no los supongas. Devuelve
-una sola consulta SELECT de lectura completa, sin Markdown ni explicación.
+No tienes SQL de referencia ni resultado esperado. No los supongas. Usa solo
+objetos disponibles en el esquema y devuelve una consulta SELECT completa, sin
+Markdown, comentarios ni explicación.
 
 {context}
 Pregunta: {question}
-Análisis: {analysis}
-SQL fallido: {sql}
-Error de validación o ejecución: {error}
+Plan: {analysis}
+SQL que se debe revisar: {sql}
+Diagnóstico: {error}
 SQL corregido:"""
+
+
+def semantic_review_prompt(question: str, context: str, analysis: str, sql: str) -> str:
+    """Revisa si pregunta, plan y SQL ejecutado tienen el mismo sentido."""
+    return f"""Actúas como revisor semántico de Text-to-SQL para resultados
+electorales peruanos. No escribas SQL nuevo. Compara la pregunta original, el
+plan y la consulta ya ejecutada. Revisa nivel geográfico, tablas y columnas,
+filtros, métricas y denominadores, agrupación, orden, límite y columnas
+proyectadas. Que el SQL ejecute no demuestra que responda la pregunta.
+
+No recibes el SQL de referencia ni la respuesta esperada. No los infieras.
+Devuelve únicamente JSON válido, sin Markdown:
+{{"veredicto":"aprobada" o "corregir","hallazgos":["explicación breve"]}}
+
+Pregunta original: {question}
+Plan previo: {analysis}
+Esquema disponible y reglas:
+{context}
+SQL revisado:
+{sql}
+JSON:"""

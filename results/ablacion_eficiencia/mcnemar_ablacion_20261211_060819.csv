@@ -1,0 +1,9 @@
+﻿modelo,primero,segundo,casos,diferencia_pp,ic95_diferencia_inferior_pp,ic95_diferencia_superior_pp,solo_primero,solo_segundo,valor_p,valor_p_holm,significativa_5pct
+qwen3.8:27b,V2,V2 sin few-shot,26,7.69,0.0,19.23,2,0,0.5,1.0,False
+qwen3.8:27b,V2,V1,26,3.85,0.0,11.54,1,0,1.0,1.0,False
+qwen3.8:27b,V1,B0,26,-7.69,-19.23,0.0,0,2,0.5,1.0,False
+qwen3.8:27b,V2,B0,26,-3.85,-11.54,0.0,0,1,1.0,1.0,False
+gpt-6.2-sol,V2,V2 sin few-shot,26,-3.85,-11.54,0.0,0,1,1.0,1.0,False
+gpt-6.2-sol,V2,V1,26,-7.69,-19.23,0.0,0,2,0.5,1.0,False
+gpt-6.2-sol,V1,B0,26,-3.85,-11.54,0.0,0,1,1.0,1.0,False
+gpt-6.2-sol,V2,B0,26,-11.54,-26.92,0.0,0,3,0.25,1.0,False

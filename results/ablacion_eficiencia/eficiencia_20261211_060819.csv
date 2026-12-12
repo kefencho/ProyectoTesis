@@ -1,0 +1,7 @@
+﻿modelo,condicion,casos,aciertos,execution_accuracy_pct,ic95_inferior_pct,ic95_superior_pct,latencia_media_s,latencia_mediana_s,latencia_percentil_95_s,llamadas_medias,tokens_entrada_medios,tokens_salida_medios,respuestas_cortadas,costo_total_usd,costo_por_pregunta_usd,costo_por_acierto_usd
+gpt-6.2-sol,B0,26,26,100.0,100.0,100.0,6.69,5.8,12.08,1.0,3220.9,345.2,0,0.2572,0.00989,0.00989
+gpt-6.2-sol,V1,26,25,96.15,88.46,100.0,16.55,15.76,24.79,2.0,5336.0,913.5,0,0.515,0.01981,0.0206
+gpt-6.2-sol,V2,26,23,88.46,73.08,100.0,21.73,20.34,34.51,3.0,7229.4,1134.3,0,0.6708,0.0258,0.02917
+qwen3.8:27b,B0,26,24,92.31,80.77,100.0,18.33,17.02,39.56,1.0,3370.1,1360.6,0,,,
+qwen3.8:27b,V1,26,22,84.62,69.23,96.15,34.31,31.98,52.78,2.0,5474.0,2804.0,0,,,
+qwen3.8:27b,V2,26,23,88.46,73.08,100.0,57.27,51.89,93.08,3.23,7778.9,4569.2,0,,,

@@ -1,0 +1,9 @@
+﻿modelo,sistema,casos,aciertos,execution_accuracy_pct,ic95_inferior_pct,ic95_superior_pct,cambio_vs_v2_pp
+qwen3.8:27b,V2,26,23,88.46,73.08,100.0,0.0
+qwen3.8:27b,V2 sin few-shot,26,21,80.77,65.38,96.15,-7.69
+qwen3.8:27b,V1,26,22,84.62,69.23,96.15,-3.85
+qwen3.8:27b,B0,26,24,92.31,80.77,100.0,3.85
+gpt-6.2-sol,V2,26,23,88.46,73.08,100.0,0.0
+gpt-6.2-sol,V2 sin few-shot,26,24,92.31,80.77,100.0,3.85
+gpt-6.2-sol,V1,26,25,96.15,88.46,100.0,7.69
+gpt-6.2-sol,B0,26,26,100.0,100.0,100.0,11.54

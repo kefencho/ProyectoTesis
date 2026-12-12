@@ -1,0 +1,26 @@
+{
+  "corrida_base": "20261211_060819",
+  "subset": "prueba",
+  "modelos": [
+    "qwen3.8:27b",
+    "gpt-6.2-sol"
+  ],
+  "corridas_v2_sin_few_shot": {
+    "qwen3.8:27b": "20261211_084810",
+    "gpt-6.2-sol": "20261211_084810"
+  },
+  "configuracion": {
+    "N_EJEMPLOS": 5,
+    "THINK": true,
+    "RONDAS_CORRECCION_V2": 1,
+    "MAXIMO_TOKENS_RESPUESTA": 8192,
+    "NUM_CTX": 16384,
+    "ESFUERZO_RAZONAMIENTO": "high"
+  },
+  "bootstrap": {
+    "repeticiones": 5000,
+    "confianza": 0.95,
+    "semilla": 2026
+  },
+  "costo_gpu_usd_por_hora": null
+}

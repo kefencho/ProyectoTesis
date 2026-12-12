@@ -3,6 +3,9 @@ matplotlib
 jupyter
 ipykernel
 openai>=2.0.0
+ollama>=0.5.3
 psycopg[binary]>=3.2.0
 sqlglot>=26.0.0
 python-dotenv>=1.0.0
+langgraph>=0.2,<2.0
+optuna>=4.0,<6.0

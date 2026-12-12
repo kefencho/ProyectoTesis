@@ -1,0 +1,4 @@
+﻿modelo,categoria_fallo,fallos,porcentaje_de_fallos
+gpt-6.2-sol,valores de columna distintos,3,100.0
+qwen3.8:27b,valores de columna distintos,2,66.7
+qwen3.8:27b,número de filas distinto,1,33.3
