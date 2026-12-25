@@ -1,6 +1,6 @@
 """Ejecutor pareado B0/V1/V2 con LangGraph para el piloto y la evaluación final.
 
-Es la única versión del pipeline: el notebook 03, el notebook 04 y
+Es la única versión del pipeline: el notebook 05, el notebook 04 y
 ``scripts/run_experiment.py`` llaman a estas funciones. Contiene:
 
 - el grafo de LangGraph con las condiciones B0, V1 y V2;
@@ -36,7 +36,7 @@ from langgraph.graph import StateGraph, START, END
 
 from evaluation.metrics import (
     PATRONES_ORDEN, clasificar_error_infraestructura, comparar_normalizado,
-    equivalente_estricto, resumir_corrida,
+    entidades_identificadas, equivalente_estricto, resumir_corrida,
 )
 from text_to_sql.few_shot import N_EJEMPLOS, bloque_ejemplos, pool_desarrollo, seleccionar_ejemplos
 from text_to_sql.llm_client import MOTIVOS_CORTE
@@ -120,6 +120,18 @@ def _load_cases(path: Path, subset: str):
     if missing:
         raise RuntimeError(f"Faltan columnas en el CSV: {', '.join(sorted(missing))}")
     return cases
+
+
+def mismas_preguntas(corrida, casos):
+    """Indica si una corrida guardada (DataFrame) respondió exactamente las preguntas de ``casos``.
+
+    Compara el texto de la pregunta por ``caso_id``; si la corrida no guarda el
+    texto, compara solo los identificadores.
+    """
+    if "pregunta" not in corrida:
+        return set(corrida["caso_id"]) == {c["caso_id"] for c in casos}
+    guardadas = {(i, str(p).strip()) for i, p in zip(corrida["caso_id"], corrida["pregunta"])}
+    return guardadas == {(c["caso_id"], c["pregunta"].strip()) for c in casos}
 
 
 class ExperimentState(TypedDict, total=False):
@@ -603,7 +615,8 @@ def _run_case(conn, client, context, case, condition, *, few_shot_pool=None,
         "revision_semantica_valida": False, "revision_semantica_aprobada": None,
         "revision_semantica_requiere_correccion": False,
         "correcciones_tecnicas": 0, "correcciones_semanticas": 0,
-        "entidades_correctas": "", "tiempo_segundos": 0.0,
+        "entidades_esperadas": case.get("entidades_esperadas") or "",
+        "tiempo_segundos": 0.0,
         "llamadas_modelo": 0, "correcciones": 0, "tokens_entrada": 0,
         "tokens_salida": 0, "error": "", "intentos_json": "[]",
         "analisis_vinculacion": "", "etapas_pipeline": "[]",
@@ -685,7 +698,7 @@ def _run_case(conn, client, context, case, condition, *, few_shot_pool=None,
 
 
 def _complete_item(item, state, client, version_prompt, version_pipeline):
-    """Añade EX estricta, detalle de comparación, ejemplos y errores de infraestructura.
+    """Añade EX estricta, detalle de comparación, entidades, ejemplos y errores de infraestructura.
 
     Una equivalencia solo cuenta si el SQL final se ejecutó: en V2, si la corrección
     produce un SQL que no pasa la validación, el grafo conserva la equivalencia del
@@ -695,6 +708,8 @@ def _complete_item(item, state, client, version_prompt, version_pipeline):
     equivalente = bool(item.get("resultado_equivalente"))
     tipo = clasificar_error_infraestructura(item.get("error", ""))
     opciones = getattr(client, "options", None) or {}
+    identificadas, detalle_entidades = entidades_identificadas(
+        item.get("sql_generado", ""), item.get("entidades_esperadas", ""))
     item.update({
         "version_prompt": version_prompt,
         "version_pipeline": version_pipeline,
@@ -702,6 +717,8 @@ def _complete_item(item, state, client, version_prompt, version_pipeline):
         "resultado_equivalente_estricto": bool(state.get("result_equivalent_strict")) and ejecutado,
         "ajuste_equivalencia_sin_ejecucion": equivalente and not ejecutado,
         "detalle_comparacion": state.get("comparison_detail", "") if ejecutado else "",
+        "entidades_identificadas": identificadas,
+        "entidades_detalle": detalle_entidades,
         "ejemplos_few_shot": json.dumps(state.get("few_shot_ids", []), ensure_ascii=False),
         "error_infraestructura": bool(tipo),
         "tipo_error_infraestructura": tipo,
@@ -733,6 +750,11 @@ def verificar_contexto(context, meta, casos):
     return catalogo, tipos_totales
 
 
+def valor_por_modelo(valor, modelo):
+    """Valor de un hiperparámetro para un modelo; admite un valor común o un diccionario por modelo."""
+    return valor[modelo] if isinstance(valor, dict) else valor
+
+
 def ejecutar_corrida(conninfo, modelos, clientes, condiciones, casos, context, *,
                      few_shot_pool=None, n_examples=N_EJEMPLOS, partial_path=None,
                      fallback_log=None, imprimir=print, max_correcciones=MAX_CORRECCIONES_V2):
@@ -741,6 +763,8 @@ def ejecutar_corrida(conninfo, modelos, clientes, condiciones, casos, context, *
     Ejecuta todas las preguntas de una condición antes de pasar a la siguiente y,
     si se indica ``partial_path``, guarda un CSV parcial al terminar cada condición.
     ``max_correcciones`` fija el máximo de correcciones de V2 (por defecto 1).
+    ``n_examples`` y ``max_correcciones`` admiten un entero para todos los modelos
+    o un diccionario ``{modelo: valor}``.
 
     Returns:
         Lista de filas (una por modelo × condición × pregunta).
@@ -752,12 +776,14 @@ def ejecutar_corrida(conninfo, modelos, clientes, condiciones, casos, context, *
         for model_config in modelos:
             model_name = model_config["modelo"]
             client = clientes[model_name]
+            ejemplos_modelo = valor_por_modelo(n_examples, model_name)
+            correcciones_modelo = valor_por_modelo(max_correcciones, model_name)
             imprimir(f"\nModelo: {model_config['nombre']} ({model_name})")
             for condition in condiciones:
                 for index, case in enumerate(casos, start=1):
                     fila = _run_case(conn, client, context, case, condition,
-                                     few_shot_pool=few_shot_pool, n_examples=n_examples,
-                                     fallback_log=fallback_log, max_correcciones=max_correcciones)
+                                     few_shot_pool=few_shot_pool, n_examples=ejemplos_modelo,
+                                     fallback_log=fallback_log, max_correcciones=correcciones_modelo)
                     filas.append(fila)
                     marca = "OK " if fila["resultado_equivalente"] else ("INF" if fila["error_infraestructura"] else "-- ")
                     imprimir(f"[{model_name} | {condition}] {index}/{len(casos)} {case['caso_id']} {marca} "
@@ -780,7 +806,11 @@ def construir_metadatos(*, run_id, inicio, proveedor, host, modelos, clientes, s
                         casos, max_preguntas, few_shot_activo, n_ejemplos, num_ctx, timeout,
                         temperatura, respaldos, filas=None, max_correcciones_v2=MAX_CORRECCIONES_V2,
                         think=None):
-    """Metadatos de una corrida, con los mismos campos en el notebook 03 y en el script."""
+    """Metadatos de una corrida, con los mismos campos en el notebook 05 y en el script.
+
+    ``n_ejemplos``, ``max_correcciones_v2`` y ``think`` se guardan como se reciben:
+    un valor común o un diccionario por modelo.
+    """
     costo = "No aplica: modelos servidos con Ollama"
     if proveedor != "Ollama":
         partes = []
@@ -863,7 +893,7 @@ def _bool_o_none(texto):
 
 
 def main(argv=None):
-    """Punto de entrada CLI: la misma corrida que el notebook 03 (sin el gráfico).
+    """Punto de entrada CLI: la misma corrida que el notebook 05 (sin el gráfico).
 
     Escribe ``corrida_<id>.csv``, ``resumen_<id>.csv`` y ``metadatos_<id>.json`` con
     los mismos campos que el notebook. Con ``--provider openai`` la corrida puede
@@ -873,14 +903,14 @@ def main(argv=None):
 
     root = Path(__file__).resolve().parents[2]
     load_dotenv(root / ".env", override=True)
-    questions_default = root / "data/evaluation/preguntas_sql_referencia_borrador_v1.csv"
+    questions_default = root / "data/evaluation/preguntas_sql_referencia_particion_V1.csv"
     parser = argparse.ArgumentParser(description="Corre el experimento Text-to-SQL B0/V1/V2.")
     parser.add_argument("--questions", type=Path, default=questions_default)
     parser.add_argument("--subset", choices=("all", "desarrollo", "prueba"), default="desarrollo")
     parser.add_argument("--conditions", nargs="+", choices=("B0", "V1", "V2"), default=["B0", "V1", "V2"])
     parser.add_argument("--provider", choices=("ollama", "openai"), default="ollama")
     parser.add_argument("--models", nargs="+", default=None,
-                        help="Etiquetas de modelo. Por omisión: los dos modelos Ollama del notebook 03, "
+                        help="Etiquetas de modelo. Por omisión: los dos modelos Ollama del notebook 05, "
                              "u OPENAI_MODEL con --provider openai.")
     parser.add_argument("--think", type=_bool_o_none, default=False,
                         help="Modo de pensamiento de Ollama: true, false o none (por omisión false). "

@@ -1,0 +1,733 @@
+﻿caso_id,caso_id_original,conjunto,dificultad,pregunta,condicion,modelo,proveedor,modo_pensamiento,version_prompt,version_pipeline,sql_generado,sql_valido,ejecucion_exitosa,resultado_equivalente,resultado_equivalente_inicial,columnas_esquema_total,columnas_esquema_seleccionadas,seleccion_esquema_valida,respaldo_esquema_completo,revision_semantica_valida,revision_semantica_aprobada,revision_semantica_requiere_correccion,correcciones_tecnicas,correcciones_semanticas,entidades_esperadas,tiempo_segundos,llamadas_modelo,correcciones,tokens_entrada,tokens_salida,error,intentos_json,analisis_vinculacion,etapas_pipeline,motivos_fin,respuesta_cortada,tablas_seleccionadas,resultado_equivalente_estricto,ajuste_equivalencia_sin_ejecucion,detalle_comparacion,entidades_identificadas,entidades_detalle,ejemplos_few_shot,error_infraestructura,tipo_error_infraestructura,num_ctx,temperatura,run_id,etapa,config_id,n_ejemplos,think,rondas_v2
+D01,C001,desarrollo,alta,"¿Cómo se distribuyen los distritos entre los departamentos? Para cada departamento, muestra cuántos distritos tiene y qué porcentaje representa del total nacional; ordena de mayor a menor porcentaje.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH distritos_por_departamento AS (SELECT ubigeo_departamento, departamento_nombre, CAST(COUNT(DISTINCT ubigeo_distrito) AS INT) AS cantidad_distritos FROM tesis_onpe.catalogo_geografia GROUP BY ubigeo_departamento, departamento_nombre) SELECT departamento_nombre, cantidad_distritos, 100.0 * cantidad_distritos / NULLIF(SUM(cantidad_distritos) OVER (), 0) AS porcentaje_distritos_nacionales FROM distritos_por_departamento ORDER BY porcentaje_distritos_nacionales DESC, departamento_nombre",True,True,True,True,72,3,True,False,True,True,False,0,1,,73.0556,5,1,10907,5438,,"[{""sql"": ""WITH distritos_por_departamento AS (SELECT ubigeo_departamento, departamento_nombre, CAST(COUNT(DISTINCT ubigeo_distrito) AS INT) AS cantidad_distritos FROM tesis_onpe.catalogo_geografia GROUP BY ubigeo_departamento, departamento_nombre) SELECT departamento_nombre, cantidad_distritos, ROUND(100.0 * cantidad_distritos / NULLIF(SUM(cantidad_distritos) OVER (), 0), 2) AS porcentaje_distritos_nacionales FROM distritos_por_departamento ORDER BY porcentaje_distritos_nacionales DESC, departamento_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""WITH distritos_por_departamento AS (SELECT ubigeo_departamento, departamento_nombre, CAST(COUNT(DISTINCT ubigeo_distrito) AS INT) AS cantidad_distritos FROM tesis_onpe.catalogo_geografia GROUP BY ubigeo_departamento, departamento_nombre) SELECT departamento_nombre, cantidad_distritos, 100.0 * cantidad_distritos / NULLIF(SUM(cantidad_distritos) OVER (), 0) AS porcentaje_distritos_nacionales FROM distritos_por_departamento ORDER BY porcentaje_distritos_nacionales DESC, departamento_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Distribución de distritos por departamento: cantidad de distritos que tiene cada departamento y el porcentaje que representa sobre el total nacional de distritos"",
+  ""granularidad"": ""Una fila por departamento"",
+  ""ambito_geografico"": ""departamento"",
+  ""filtros"": [],
+  ""metricas"": [
+    ""cantidad de distritos por departamento (COUNT de ubigeo_distrito)"",
+    ""porcentaje del total nacional de distritos (denominador: COUNT total de distritos a nivel nacional)""
+  ],
+  ""agrupacion"": [""ubigeo_departamento"", ""departamento_nombre""],
+  ""orden_y_limite"": ""DESC por porcentaje (equivalente a DESC por cantidad de distritos); sin límite; sin tratamiento especial de empates"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""catalogo_geografia"",
+      ""columnas"": [""ubigeo_departamento"", ""departamento_nombre"", ""ubigeo_distrito""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""catalogo_geografia""]",False,False,ordenado: coincide,,,"[""D14"", ""D18"", ""D13"", ""D02"", ""D26"", ""D11"", ""D04"", ""D05""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D02,C002,desarrollo,alta,"En Chachapoyas, Amazonas, compara para cada organización política sus votos válidos con el total que obtuvo en todo Amazonas. Muestra los votos del distrito, los votos departamentales, los votos del resto del departamento y qué porcentaje del total departamental aportó Chachapoyas; ordena por ese porcentaje de mayor a menor.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT vd.organizacion_politica, vdist.votos_validos AS votos_validos_distrito, vd.votos_validos AS votos_validos_departamento, vd.votos_validos - vdist.votos_validos AS votos_resto_departamento, 100.0 * vdist.votos_validos / NULLIF(vd.votos_validos, 0) AS porcentaje_aportacion FROM tesis_onpe.votos_distrito AS vdist JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) JOIN tesis_onpe.votos_departamento AS vd ON vd.ubigeo_departamento = g.ubigeo_departamento AND vd.codigo_organizacion = vdist.codigo_organizacion WHERE UPPER(g.distrito_nombre) = 'CHACHAPOYAS' AND UPPER(g.departamento_nombre) = 'AMAZONAS' ORDER BY porcentaje_aportacion DESC, vd.organizacion_politica",True,True,True,True,72,13,True,False,True,True,False,0,1,distrito=CHACHAPOYAS; departamento=AMAZONAS,95.2835,5,1,13091,7354,,"[{""sql"": ""SELECT vd.organizacion_politica, vdist.votos_validos AS votos_validos_distrito, vd.votos_validos AS votos_validos_departamento, vd.votos_validos - vdist.votos_validos AS votos_resto_departamento, ROUND(100.0 * vdist.votos_validos / NULLIF(vd.votos_validos, 0), 2) AS porcentaje_aportacion FROM tesis_onpe.votos_distrito AS vdist JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) JOIN tesis_onpe.votos_departamento AS vd ON vd.ubigeo_departamento = g.ubigeo_departamento AND vd.codigo_organizacion = vdist.codigo_organizacion WHERE UPPER(g.distrito_nombre) = 'CHACHAPOYAS' AND UPPER(g.departamento_nombre) = 'AMAZONAS' ORDER BY porcentaje_aportacion DESC, vd.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""SELECT vd.organizacion_politica, vdist.votos_validos AS votos_validos_distrito, vd.votos_validos AS votos_validos_departamento, vd.votos_validos - vdist.votos_validos AS votos_resto_departamento, 100.0 * vdist.votos_validos / NULLIF(vd.votos_validos, 0) AS porcentaje_aportacion FROM tesis_onpe.votos_distrito AS vdist JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) JOIN tesis_onpe.votos_departamento AS vd ON vd.ubigeo_departamento = g.ubigeo_departamento AND vd.codigo_organizacion = vdist.codigo_organizacion WHERE UPPER(g.distrito_nombre) = 'CHACHAPOYAS' AND UPPER(g.departamento_nombre) = 'AMAZONAS' ORDER BY porcentaje_aportacion DESC, vd.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Comparar, por organización política, los votos válidos obtenidos en el distrito de Chachapoyas frente al total departamental de Amazonas, mostrando la diferencia (resto del departamento) y el porcentaje de aportación de Chachapoyas al total departamental."",
+  ""granularidad"": ""Una fila por organización política en el distrito de Chachapoyas (Amazonas)."",
+  ""ambito_geografico"": ""Distrito (Chachapoyas) dentro del departamento de Amazonas."",
+  ""filtros"": [
+    ""distrito_nombre = 'CHACHAPOYAS'"",
+    ""departamento_nombre = 'AMAZONAS'""
+  ],
+  ""metricas"": [
+    ""votos_validos del distrito (Chachapoyas) por organización"",
+    ""votos_validos del departamento (Amazonas) por organización"",
+    ""votos del resto del departamento = votos_departamento - votos_distrito"",
+    ""porcentaje_aportacion = (votos_distrito / votos_departamento) * 100""
+  ],
+  ""agrupacion"": [
+    ""codigo_organizacion""
+  ],
+  ""orden_y_limite"": ""ORDER BY porcentaje_aportacion DESC; sin límite; en caso de empate, orden secundario por organizacion_politica ASC."",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""catalogo_geografia"",
+      ""columnas"": [""ubigeo_distrito"", ""distrito_nombre"", ""ubigeo_departamento"", ""departamento_nombre""]
+    },
+    {
+      ""tabla"": ""votos_distrito"",
+      ""columnas"": [""ubigeo_distrito"", ""codigo_organizacion"", ""votos_validos""]
+    },
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""ubigeo_departamento"", ""codigo_organizacion"", ""organizacion_politica"", ""votos_validos""]
+    },
+    {
+      ""tabla"": ""catalogo_organizacion"",
+      ""columnas"": [""codigo_organizacion"", ""organizacion_politica""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""catalogo_geografia"", ""catalogo_organizacion"", ""votos_departamento"", ""votos_distrito""]",False,False,ordenado: coincide,True,2/2,"[""D18"", ""D13"", ""D01"", ""D09"", ""D12"", ""D20"", ""D07"", ""D08""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D03,C003,desarrollo,alta,"Para Perú, compara los votos válidos y los votos emitidos publicados a nivel nacional con la suma de esos totales distritales. Muestra los valores nacionales, las sumas distritales y la diferencia absoluta y porcentual para ambos indicadores.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT n.total_votos_validos AS votos_validos_nacionales, n.total_votos_emitidos AS votos_emitidos_nacionales, d.suma_votos_validos AS suma_votos_validos_distritales, d.suma_votos_emitidos AS suma_votos_emitidos_distritales, ABS(n.total_votos_validos - d.suma_votos_validos) AS diferencia_absoluta_validos, 100.0 * ABS(n.total_votos_validos - d.suma_votos_validos) / NULLIF(n.total_votos_validos, 0) AS diferencia_porcentual_validos, ABS(n.total_votos_emitidos - d.suma_votos_emitidos) AS diferencia_absoluta_emitidos, 100.0 * ABS(n.total_votos_emitidos - d.suma_votos_emitidos) / NULLIF(n.total_votos_emitidos, 0) AS diferencia_porcentual_emitidos FROM tesis_onpe.totales_nacional AS n CROSS JOIN (SELECT SUM(total_votos_validos_distrito) AS suma_votos_validos, SUM(total_votos_emitidos) AS suma_votos_emitidos FROM tesis_onpe.totales_distrito) AS d WHERE n.ambito = 'PERU'",True,True,True,True,72,6,True,False,True,True,False,0,0,,46.245,3,0,8382,3418,,"[{""sql"": ""SELECT n.total_votos_validos AS votos_validos_nacionales, n.total_votos_emitidos AS votos_emitidos_nacionales, d.suma_votos_validos AS suma_votos_validos_distritales, d.suma_votos_emitidos AS suma_votos_emitidos_distritales, ABS(n.total_votos_validos - d.suma_votos_validos) AS diferencia_absoluta_validos, 100.0 * ABS(n.total_votos_validos - d.suma_votos_validos) / NULLIF(n.total_votos_validos, 0) AS diferencia_porcentual_validos, ABS(n.total_votos_emitidos - d.suma_votos_emitidos) AS diferencia_absoluta_emitidos, 100.0 * ABS(n.total_votos_emitidos - d.suma_votos_emitidos) / NULLIF(n.total_votos_emitidos, 0) AS diferencia_porcentual_emitidos FROM tesis_onpe.totales_nacional AS n CROSS JOIN (SELECT SUM(total_votos_validos_distrito) AS suma_votos_validos, SUM(total_votos_emitidos) AS suma_votos_emitidos FROM tesis_onpe.totales_distrito) AS d WHERE n.ambito = 'PERU'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Comparar los votos válidos y votos emitidos publicados a nivel nacional con la suma de los mismos totales a nivel distrital, mostrando valores nacionales, sumas distritales y diferencias absolutas y porcentuales para ambos indicadores"",
+  ""granularidad"": ""Una única fila de reconciliación nacional"",
+  ""ambito_geografico"": ""Perú (nacional)"",
+  ""filtros"": [
+    ""totales_nacional.ambito = 'PERU'"",
+    ""totales_distrito: sin filtro adicional (todos los distritos)""
+  ],
+  ""metricas"": [
+    ""total_votos_validos (nacional publicado, denominador para % diferencia de válidos)"",
+    ""total_votos_emitidos (nacional publicado, denominador para % diferencia de emitidos)"",
+    ""SUM(total_votos_validos_distrito) como suma_distritos_votos_validos"",
+    ""SUM(total_votos_emitidos) como suma_distritos_votos_emitidos"",
+    ""ABS(total_votos_validos - SUM(total_votos_validos_distrito)) como diferencia_absoluta_validos"",
+    ""ABS(total_votos_validos - SUM(total_votos_validos_distrito)) / total_votos_validos * 100 como diferencia_porcentual_validos"",
+    ""ABS(total_votos_emitidos - SUM(total_votos_emitidos)) como diferencia_absoluta_emitidos"",
+    ""ABS(total_votos_emitidos - SUM(total_votos_emitidos)) / total_votos_emitidos * 100 como diferencia_porcentual_emitidos""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""Sin orden ni límite; se espera exactamente una fila"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""totales_nacional"",
+      ""columnas"": [""ambito"", ""total_votos_validos"", ""total_votos_emitidos""]
+    },
+    {
+      ""tabla"": ""totales_distrito"",
+      ""columnas"": [""ubigeo_distrito"", ""total_votos_validos_distrito"", ""total_votos_emitidos""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""totales_distrito"", ""totales_nacional""]",False,False,multiconjunto: coincide,,,"[""D12"", ""D21"", ""D25"", ""D09"", ""D30"", ""D24"", ""D28"", ""D08""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D04,C005,desarrollo,media,¿Cuál fue el total de votos válidos por departamento?,V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT departamento_nombre, SUM(votos_validos) AS total_votos_validos FROM tesis_onpe.votos_departamento GROUP BY ubigeo_departamento, departamento_nombre ORDER BY departamento_nombre",True,True,True,True,72,3,True,False,True,True,False,0,0,,40.4881,3,0,6800,2907,,"[{""sql"": ""SELECT departamento_nombre, SUM(votos_validos) AS total_votos_validos FROM tesis_onpe.votos_departamento GROUP BY ubigeo_departamento, departamento_nombre ORDER BY departamento_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Total de votos válidos obtenidos en cada departamento del Perú"",
+  ""granularidad"": ""Una fila por departamento"",
+  ""ambito_geografico"": ""departamento"",
+  ""filtros"": [],
+  ""metricas"": [""SUM(votos_validos) como total_votos_validos""],
+  ""agrupacion"": [""ubigeo_departamento"", ""departamento_nombre""],
+  ""orden_y_limite"": ""ORDER BY departamento_nombre ASC; sin límite"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""ubigeo_departamento"", ""departamento_nombre"", ""votos_validos""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""votos_departamento""]",False,False,multiconjunto: coincide,,,"[""D07"", ""D15"", ""D30"", ""D18"", ""D06"", ""D24"", ""D12"", ""D13""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D05,C006,desarrollo,alta,"Dentro del departamento de Puno, compara la participación ciudadana del distrito de Puno con la de los demás distritos. Muestra el porcentaje del distrito, el promedio departamental, la diferencia en puntos porcentuales y el puesto que ocupa por participación.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH base AS (SELECT g.distrito_nombre, g.departamento_nombre, t.porcentaje_participacion_ciudadana, AVG(t.porcentaje_participacion_ciudadana) OVER (PARTITION BY g.departamento_nombre) AS promedio_departamental, RANK() OVER (PARTITION BY g.departamento_nombre ORDER BY t.porcentaje_participacion_ciudadana DESC) AS puesto FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE t.porcentaje_participacion_ciudadana IS NOT NULL) SELECT distrito_nombre, porcentaje_participacion_ciudadana, promedio_departamental, porcentaje_participacion_ciudadana - promedio_departamental AS diferencia_puntos_porcentuales, puesto FROM base WHERE UPPER(distrito_nombre) = 'PUNO' AND UPPER(departamento_nombre) = 'PUNO'",True,True,True,True,72,5,True,False,True,True,False,0,0,distrito=PUNO; departamento=PUNO,71.6281,3,0,8480,5619,,"[{""sql"": ""WITH base AS (SELECT g.distrito_nombre, g.departamento_nombre, t.porcentaje_participacion_ciudadana, AVG(t.porcentaje_participacion_ciudadana) OVER (PARTITION BY g.departamento_nombre) AS promedio_departamental, RANK() OVER (PARTITION BY g.departamento_nombre ORDER BY t.porcentaje_participacion_ciudadana DESC) AS puesto FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE t.porcentaje_participacion_ciudadana IS NOT NULL) SELECT distrito_nombre, porcentaje_participacion_ciudadana, promedio_departamental, porcentaje_participacion_ciudadana - promedio_departamental AS diferencia_puntos_porcentuales, puesto FROM base WHERE UPPER(distrito_nombre) = 'PUNO' AND UPPER(departamento_nombre) = 'PUNO'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Comparar la participación ciudadana del distrito de Puno con el promedio departamental de Puno, mostrando el porcentaje del distrito, el promedio, la diferencia en puntos porcentuales y el puesto del distrito por participación."",
+  ""granularidad"": ""Una fila: el distrito de Puno con sus métricas comparadas contra el promedio departamental."",
+  ""ambito_geografico"": ""Distrito (dentro del departamento de Puno)"",
+  ""filtros"": [
+    ""departamento_nombre = 'PUNO'"",
+    ""distrito_nombre = 'Puno'""
+  ],
+  ""metricas"": [
+    ""porcentaje_participacion_ciudadana del distrito de Puno"",
+    ""AVG(porcentaje_participacion_ciudadana) sobre todos los distritos de Puno como promedio departamental"",
+    ""diferencia en puntos porcentuales = porcentaje del distrito − promedio departamental"",
+    ""RANK() del distrito por porcentaje_participacion_ciudadana descendente dentro de Puno""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""Una única fila (LIMIT 1); sin ordenamiento adicional ni tratamiento de empates porque se filtra un distrito específico."",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""totales_distrito"",
+      ""columnas"": [""ubigeo_distrito"", ""porcentaje_participacion_ciudadana""]
+    },
+    {
+      ""tabla"": ""catalogo_geografia"",
+      ""columnas"": [""ubigeo_distrito"", ""distrito_nombre"", ""departamento_nombre""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_geografia"", ""totales_distrito""]",False,False,multiconjunto: coincide,True,2/2,"[""D09"", ""D27"", ""D16"", ""D23"", ""D02"", ""D26"", ""D30"", ""D01""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D06,C008,desarrollo,media,"En Moquegua, ¿qué organización obtuvo más votos válidos en la elección presidencial y cuántos votos obtuvo?",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT organizacion_politica, votos_validos FROM tesis_onpe.votos_departamento WHERE UPPER(departamento_nombre) = 'MOQUEGUA' AND es_ganador_nivel ORDER BY votos_validos DESC, organizacion_politica",True,True,True,True,72,5,True,False,False,,False,0,0,departamento=MOQUEGUA,54.2443,3,0,7208,3825,,"[{""sql"": ""SELECT organizacion_politica, votos_validos FROM tesis_onpe.votos_departamento WHERE UPPER(departamento_nombre) = 'MOQUEGUA' AND es_ganador_nivel ORDER BY votos_validos DESC, organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Identificar la organización política que obtuvo más votos válidos en el departamento de Moquegua y la cantidad exacta de votos válidos que recibió."",
+  ""granularidad"": ""Una fila: la organización ganadora en Moquegua con su total de votos válidos."",
+  ""ambito_geografico"": ""Departamento (Moquegua)"",
+  ""filtros"": [
+    ""departamento_nombre = 'MOQUEGUA'"",
+    ""es_ganador_nivel = true""
+  ],
+  ""metricas"": [
+    ""votos_validos (votos válidos de la organización ganadora)""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""LIMIT 1; no se requiere orden adicional porque es_ganador_nivel = true ya identifica la única ganadora del nivel."",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""departamento_nombre"", ""organizacion_politica"", ""votos_validos"", ""es_ganador_nivel"", ""ubigeo_departamento""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""votos_departamento""]",True,False,multiconjunto: coincide,True,1/1,"[""D08"", ""D19"", ""D18"", ""D10"", ""D13"", ""D28"", ""D20"", ""D07""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D07,C009,desarrollo,media,"En cada departamento, ¿qué organización política quedó en primer lugar por votos válidos y con cuántos votos? Incluye empates.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT departamento_nombre, organizacion_politica, votos_validos FROM tesis_onpe.votos_departamento WHERE es_ganador_nivel ORDER BY departamento_nombre, organizacion_politica",True,True,True,True,72,4,True,False,True,True,False,0,0,,34.416,3,0,7033,2321,,"[{""sql"": ""SELECT departamento_nombre, organizacion_politica, votos_validos FROM tesis_onpe.votos_departamento WHERE es_ganador_nivel ORDER BY departamento_nombre, organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Identificar, en cada departamento, la organización política que quedó en primer lugar por votos válidos y la cantidad de votos obtenidos, incluyendo empates"",
+  ""granularidad"": ""Una fila por departamento y organización ganadora (varias filas si hay empate en primer lugar)"",
+  ""ambito_geografico"": ""departamento"",
+  ""filtros"": [""es_ganador_nivel = true""],
+  ""metricas"": [""votos_validos""],
+  ""agrupacion"": [""departamento_nombre""],
+  ""orden_y_limite"": ""ORDER BY departamento_nombre ASC, organizacion_politica ASC; sin límite; los empates se resuelven mostrando todas las organizaciones con es_ganador_nivel = true"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""departamento_nombre"", ""organizacion_politica"", ""votos_validos"", ""es_ganador_nivel""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""votos_departamento""]",True,False,multiconjunto: coincide,,,"[""D10"", ""D15"", ""D17"", ""D18"", ""D04"", ""D13"", ""D08"", ""D20""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D08,C010,desarrollo,media,"En Loreto, ¿cuántos votos válidos obtuvo cada organización política al sumar sus resultados distritales?",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT organizacion_politica, votos_validos FROM tesis_onpe.votos_departamento WHERE UPPER(departamento_nombre) = 'LORETO'",True,True,True,True,72,5,True,False,True,True,False,0,0,departamento=LORETO,33.2621,3,0,6917,2246,,"[{""sql"": ""SELECT organizacion_politica, votos_validos FROM tesis_onpe.votos_departamento WHERE UPPER(departamento_nombre) = 'LORETO'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Votos válidos obtenidos por cada organización política en el departamento de Loreto"",
+  ""granularidad"": ""Una fila por organización política dentro del departamento de Loreto"",
+  ""ambito_geografico"": ""Departamento (Loreto)"",
+  ""filtros"": [""departamento_nombre = 'LORETO'""],
+  ""metricas"": [""votos_validos (suma de votos válidos por organización en el departamento)""],
+  ""agrupacion"": [""organizacion_politica""],
+  ""orden_y_limite"": ""Sin orden ni límite especificados en la pregunta"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""ubigeo_departamento"", ""departamento_nombre"", ""codigo_organizacion"", ""organizacion_politica"", ""votos_validos""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""votos_departamento""]",False,False,multiconjunto: coincide,True,1/1,"[""D06"", ""D18"", ""D07"", ""D15"", ""D19"", ""D13"", ""D10"", ""D28""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D09,C012,desarrollo,alta,"En Junín, compara el porcentaje de votos válidos sobre los emitidos del distrito de Huancayo con el de los demás distritos del departamento. Muestra el porcentaje del distrito, el promedio departamental, la diferencia en puntos porcentuales y el puesto que ocupa.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH base AS (SELECT g.distrito_nombre, g.departamento_nombre, 100.0 * t.total_votos_validos_distrito / NULLIF(t.total_votos_emitidos, 0) AS pct, AVG(100.0 * t.total_votos_validos_distrito / NULLIF(t.total_votos_emitidos, 0)) OVER (PARTITION BY g.departamento_nombre) AS promedio_departamental, RANK() OVER (PARTITION BY g.departamento_nombre ORDER BY 100.0 * t.total_votos_validos_distrito / NULLIF(t.total_votos_emitidos, 0) DESC) AS puesto FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE t.total_votos_emitidos IS NOT NULL AND t.total_votos_emitidos > 0) SELECT distrito_nombre, pct AS porcentaje_votos_validos_sobre_emitidos, promedio_departamental, pct - promedio_departamental AS diferencia_puntos_porcentuales, puesto FROM base WHERE UPPER(distrito_nombre) = 'HUANCAYO' AND UPPER(departamento_nombre) = 'JUNÍN'",True,True,True,True,72,6,True,False,True,True,False,0,0,distrito=HUANCAYO; departamento=JUNÍN,89.5843,3,0,8622,7100,,"[{""sql"": ""WITH base AS (SELECT g.distrito_nombre, g.departamento_nombre, 100.0 * t.total_votos_validos_distrito / NULLIF(t.total_votos_emitidos, 0) AS pct, AVG(100.0 * t.total_votos_validos_distrito / NULLIF(t.total_votos_emitidos, 0)) OVER (PARTITION BY g.departamento_nombre) AS promedio_departamental, RANK() OVER (PARTITION BY g.departamento_nombre ORDER BY 100.0 * t.total_votos_validos_distrito / NULLIF(t.total_votos_emitidos, 0) DESC) AS puesto FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE t.total_votos_emitidos IS NOT NULL AND t.total_votos_emitidos > 0) SELECT distrito_nombre, pct AS porcentaje_votos_validos_sobre_emitidos, promedio_departamental, pct - promedio_departamental AS diferencia_puntos_porcentuales, puesto FROM base WHERE UPPER(distrito_nombre) = 'HUANCAYO' AND UPPER(departamento_nombre) = 'JUNÍN'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Comparar el porcentaje de votos válidos sobre votos emitidos del distrito de Huancayo con el promedio de los demás distritos del departamento de Junín, mostrando el porcentaje del distrito, el promedio departamental, la diferencia en puntos porcentuales y el puesto que ocupa Huancayo."",
+  ""granularidad"": ""Una fila única que representa la comparación del distrito de Huancayo frente al promedio departamental de Junín."",
+  ""ambito_geografico"": ""Distrito (Huancayo) dentro del departamento de Junín."",
+  ""filtros"": [
+    ""departamento_nombre = 'JUNÍN'"",
+    ""distrito_nombre = 'HUANCAYO' para la fila objetivo"",
+    ""todos los distritos de Junín para el promedio y el ranking""
+  ],
+  ""metricas"": [
+    ""porcentaje_votos_validos_sobre_emitidos = total_votos_validos_distrito / total_votos_emitidos (por distrito)"",
+    ""promedio_departamental = AVG(total_votos_validos_distrito / total_votos_emitidos) sobre todos los distritos de Junín"",
+    ""diferencia_pp = porcentaje_Huancayo - promedio_departamental"",
+    ""puesto = RANK() de Huancayo ordenando por porcentaje descendente entre distritos de Junín""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""Resultado de una sola fila; sin orden ni límite adicional. El ranking interno usa ORDER BY porcentaje DESC con RANK() (empates comparten puesto)."",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""totales_distrito"",
+      ""columnas"": [""total_votos_validos_distrito"", ""total_votos_emitidos"", ""ubigeo_distrito""]
+    },
+    {
+      ""tabla"": ""catalogo_geografia"",
+      ""columnas"": [""distrito_nombre"", ""departamento_nombre"", ""ubigeo_distrito""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_geografia"", ""totales_distrito""]",False,False,multiconjunto: coincide,True,2/2,"[""D05"", ""D27"", ""D02"", ""D26"", ""D30"", ""D16"", ""D12"", ""D24""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D10,C017,desarrollo,media,"En cada provincia de La Libertad, ¿qué organización quedó en primer lugar por votos válidos?",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT vp.provincia_nombre, vp.organizacion_politica FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'LA LIBERTAD' AND vp.es_ganador_nivel ORDER BY vp.provincia_nombre, vp.organizacion_politica",True,True,True,True,72,9,True,False,True,True,False,0,0,departamento=LA LIBERTAD,54.4385,3,0,7600,4025,,"[{""sql"": ""SELECT vp.provincia_nombre, vp.organizacion_politica FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'LA LIBERTAD' AND vp.es_ganador_nivel ORDER BY vp.provincia_nombre, vp.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Identificar la organización política que obtuvo el primer lugar por votos válidos en cada provincia del departamento de La Libertad"",
+  ""granularidad"": ""Una fila por provincia de La Libertad, con la organización ganadora y sus votos válidos"",
+  ""ambito_geografico"": ""Provincia, restringida al departamento de La Libertad"",
+  ""filtros"": [
+    ""departamento_nombre = 'LA LIBERTAD'"",
+    ""es_ganador_nivel = true""
+  ],
+  ""metricas"": [
+    ""votos_validos de la organización en primer lugar (denominador implícito: total de votos válidos de la provincia, ya reflejado en la vista)""
+  ],
+  ""agrupacion"": [
+    ""provincia_nombre""
+  ],
+  ""orden_y_limite"": ""Ordenar por provincia_nombre ascendente; sin límite; no hay empates porque es_ganador_nivel = true garantiza una única organización por provincia"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_provincia"",
+      ""columnas"": [""provincia_nombre"", ""organizacion_politica"", ""votos_validos"", ""es_ganador_nivel"", ""ubigeo_provincia""]
+    },
+    {
+      ""tabla"": ""catalogo_provincia"",
+      ""columnas"": [""ubigeo_provincia"", ""ubigeo_departamento""]
+    },
+    {
+      ""tabla"": ""catalogo_departamento"",
+      ""columnas"": [""ubigeo_departamento"", ""departamento_nombre""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_departamento"", ""catalogo_provincia"", ""votos_provincia""]",True,False,multiconjunto: coincide,True,1/1,"[""D07"", ""D26"", ""D15"", ""D06"", ""D18"", ""D17"", ""D28"", ""D08""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D11,C020,desarrollo,alta,"Considerando solo las organizaciones políticas que obtuvieron votos válidos, ¿cuáles tuvieron votos válidos en más distritos que el promedio de esas organizaciones? Muestra para cada una cuántos distritos cubrió, el promedio y la diferencia con el promedio; ordena por cobertura de mayor a menor y, en caso de empate, por nombre.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH cobertura AS (SELECT v.codigo_organizacion, o.organizacion_politica, COUNT(DISTINCT v.ubigeo_distrito) AS distritos_cubiertos FROM tesis_onpe.votos_distrito AS v JOIN tesis_onpe.catalogo_organizacion AS o USING (codigo_organizacion) WHERE v.votos_validos > 0 GROUP BY v.codigo_organizacion, o.organizacion_politica) SELECT organizacion_politica, distritos_cubiertos, (SELECT AVG(distritos_cubiertos) FROM cobertura) AS promedio, distritos_cubiertos - (SELECT AVG(distritos_cubiertos) FROM cobertura) AS diferencia FROM cobertura WHERE distritos_cubiertos > (SELECT AVG(distritos_cubiertos) FROM cobertura) ORDER BY distritos_cubiertos DESC, organizacion_politica",True,True,True,False,72,5,True,False,True,True,False,0,1,,79.8439,5,1,12290,5873,,"[{""sql"": ""WITH cobertura AS (SELECT v.codigo_organizacion, o.organizacion_politica, CAST(COUNT(DISTINCT v.ubigeo_distrito) AS INT) AS distritos_cubiertos FROM tesis_onpe.votos_distrito AS v JOIN tesis_onpe.catalogo_organizacion AS o USING (codigo_organizacion) WHERE v.votos_validos > 0 GROUP BY v.codigo_organizacion, o.organizacion_politica) SELECT organizacion_politica, distritos_cubiertos, AVG(distritos_cubiertos) OVER () AS promedio, distritos_cubiertos - AVG(distritos_cubiertos) OVER () AS diferencia FROM cobertura WHERE distritos_cubiertos > (SELECT AVG(distritos_cubiertos) FROM cobertura) ORDER BY distritos_cubiertos DESC, organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""WITH cobertura AS (SELECT v.codigo_organizacion, o.organizacion_politica, COUNT(DISTINCT v.ubigeo_distrito) AS distritos_cubiertos FROM tesis_onpe.votos_distrito AS v JOIN tesis_onpe.catalogo_organizacion AS o USING (codigo_organizacion) WHERE v.votos_validos > 0 GROUP BY v.codigo_organizacion, o.organizacion_politica) SELECT organizacion_politica, distritos_cubiertos, (SELECT AVG(distritos_cubiertos) FROM cobertura) AS promedio, distritos_cubiertos - (SELECT AVG(distritos_cubiertos) FROM cobertura) AS diferencia FROM cobertura WHERE distritos_cubiertos > (SELECT AVG(distritos_cubiertos) FROM cobertura) ORDER BY distritos_cubiertos DESC, organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Identificar las organizaciones políticas que obtuvieron votos válidos en más distritos que el promedio de cobertura distrital de todas las organizaciones con votos válidos, mostrando su cobertura, el promedio y la diferencia"",
+  ""granularidad"": ""Una fila por organización política"",
+  ""ambito_geografico"": ""Nacional (agregado sobre distritos)"",
+  ""filtros"": [
+    ""votos_validos > 0 (solo organizaciones con al menos un voto válido en algún distrito)"",
+    ""distritos_cubiertos > promedio de distritos_cubiertos entre todas las organizaciones con votos válidos""
+  ],
+  ""metricas"": [
+    ""cantidad de distritos con votos válidos (COUNT DISTINCT ubigeo_distrito)"",
+    ""promedio de distritos cubiertos (AVG de la cantidad por organización)"",
+    ""diferencia con el promedio (distritos_cubiertos - promedio)""
+  ],
+  ""agrupacion"": [
+    ""codigo_organizacion"",
+    ""organizacion_politica""
+  ],
+  ""orden_y_limite"": ""distritos_cubiertos DESC, organizacion_politica ASC; sin límite"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_distrito"",
+      ""columnas"": [""ubigeo_distrito"", ""codigo_organizacion"", ""votos_validos""]
+    },
+    {
+      ""tabla"": ""catalogo_organizacion"",
+      ""columnas"": [""codigo_organizacion"", ""organizacion_politica""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""catalogo_organizacion"", ""votos_distrito""]",False,False,ordenado: coincide,,,"[""D14"", ""D26"", ""D18"", ""D25"", ""D09"", ""D30"", ""D01"", ""D02""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D12,C022,desarrollo,alta,Compara la suma de votos válidos por organización y distrito con el total nacional publicado: muestra ambos totales y la diferencia entre ellos.,V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH sumas_distritales AS (SELECT CAST(SUM(votos_validos) AS BIGINT) AS suma_votos_distrito FROM tesis_onpe.votos_distrito) SELECT n.total_votos_validos AS total_nacional_publicado, s.suma_votos_distrito, s.suma_votos_distrito - n.total_votos_validos AS diferencia FROM tesis_onpe.totales_nacional AS n CROSS JOIN sumas_distritales AS s WHERE n.ambito = 'PERU'",True,True,True,True,72,5,True,False,True,True,False,0,0,,45.1999,3,0,7967,3154,,"[{""sql"": ""WITH sumas_distritales AS (SELECT CAST(SUM(votos_validos) AS BIGINT) AS suma_votos_distrito FROM tesis_onpe.votos_distrito) SELECT n.total_votos_validos AS total_nacional_publicado, s.suma_votos_distrito, s.suma_votos_distrito - n.total_votos_validos AS diferencia FROM tesis_onpe.totales_nacional AS n CROSS JOIN sumas_distritales AS s WHERE n.ambito = 'PERU'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Comparar la suma de votos válidos registrados a nivel distrito-organización con el total nacional publicado, mostrando ambos totales y la diferencia entre ellos."",
+  ""granularidad"": ""Una fila única con la comparación de los dos totales y su diferencia."",
+  ""ambito_geografico"": ""Nacional (Perú)"",
+  ""filtros"": [
+    ""totales_nacional.ambito = 'PERU'""
+  ],
+  ""metricas"": [
+    ""SUM(votos_distrito.votos_validos) como suma_votos_distrito"",
+    ""totales_nacional.total_votos_validos como total_nacional_publicado"",
+    ""SUM(votos_distrito.votos_validos) - totales_nacional.total_votos_validos como diferencia""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""Sin orden ni límite; se espera exactamente una fila."",
+  ""seleccion_esquema"": [
+    {""tabla"": ""votos_distrito"", ""columnas"": [""votos_validos""]},
+    {""tabla"": ""totales_nacional"", ""columnas"": [""total_votos_validos"", ""ambito""]}
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""totales_nacional"", ""votos_distrito""]",False,False,multiconjunto: coincide,,,"[""D03"", ""D02"", ""D04"", ""D30"", ""D09"", ""D25"", ""D06"", ""D24""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D13,C024,desarrollo,alta,"Para cada departamento, identifica la organización que obtuvo más votos válidos y calcula qué porcentaje de sus votos nacionales obtuvo en ese departamento. Incluye empates y ordena los departamentos desde el mayor porcentaje de aporte.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT d.departamento_nombre, d.organizacion_politica, 100.0 * d.votos_validos / NULLIF(n.votos_validos, 0) AS porcentaje_votos_nacionales_en_departamento FROM tesis_onpe.votos_departamento AS d JOIN tesis_onpe.votos_nacional AS n USING (codigo_organizacion) WHERE d.es_ganador_nivel ORDER BY porcentaje_votos_nacionales_en_departamento DESC, d.departamento_nombre, d.organizacion_politica",True,True,True,True,72,8,True,False,True,True,False,0,1,,82.396,5,1,11410,6019,,"[{""sql"": ""SELECT d.departamento_nombre, d.organizacion_politica, ROUND(100.0 * d.votos_validos / NULLIF(n.votos_validos, 0), 2) AS porcentaje_votos_nacionales_en_departamento FROM tesis_onpe.votos_departamento AS d JOIN tesis_onpe.votos_nacional AS n USING (codigo_organizacion) WHERE d.es_ganador_nivel ORDER BY porcentaje_votos_nacionales_en_departamento DESC, d.departamento_nombre, d.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""SELECT d.departamento_nombre, d.organizacion_politica, 100.0 * d.votos_validos / NULLIF(n.votos_validos, 0) AS porcentaje_votos_nacionales_en_departamento FROM tesis_onpe.votos_departamento AS d JOIN tesis_onpe.votos_nacional AS n USING (codigo_organizacion) WHERE d.es_ganador_nivel ORDER BY porcentaje_votos_nacionales_en_departamento DESC, d.departamento_nombre, d.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Para cada departamento, identificar la organización con más votos válidos y calcular qué porcentaje de los votos nacionales de esa organización se concentró en dicho departamento"",
+  ""granularidad"": ""Una fila por departamento y organización ganadora (empates generan varias filas para el mismo departamento)"",
+  ""ambito_geografico"": ""Departamento"",
+  ""filtros"": [
+    ""votos_departamento.es_ganador_nivel = true""
+  ],
+  ""metricas"": [
+    ""votos_validos_departamento (numerator, de votos_departamento)"",
+    ""votos_validos_nacional (denominator, de votos_nacional)"",
+    ""porcentaje_aporte = votos_validos_departamento * 100.0 / votos_validos_nacional""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""DESC por porcentaje_aporte; sin límite; empates incluidos (es_ganador_nivel = true ya los contempla)"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""ubigeo_departamento"", ""departamento_nombre"", ""codigo_organizacion"", ""organizacion_politica"", ""votos_validos"", ""es_ganador_nivel""]
+    },
+    {
+      ""tabla"": ""votos_nacional"",
+      ""columnas"": [""codigo_organizacion"", ""votos_validos""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""votos_departamento"", ""votos_nacional""]",False,False,ordenado: coincide,,,"[""D20"", ""D18"", ""D15"", ""D02"", ""D28"", ""D07"", ""D19"", ""D01""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D14,C025,desarrollo,media,"Para cada departamento, indica cuántas provincias tiene y qué porcentaje representan del total nacional de provincias. Ordena de mayor a menor cantidad y, en caso de empate, alfabéticamente por nombre de departamento.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT d.departamento_nombre, CAST(COUNT(p.ubigeo_provincia) AS INT) AS cantidad_provincias, CAST(100.0 * COUNT(p.ubigeo_provincia) / NULLIF(SUM(COUNT(p.ubigeo_provincia)) OVER (), 0) AS DECIMAL) AS porcentaje_del_total_nacional FROM tesis_onpe.catalogo_departamento AS d JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_departamento) GROUP BY d.departamento_nombre ORDER BY cantidad_provincias DESC, d.departamento_nombre",True,True,True,True,72,4,True,False,True,True,False,0,1,,70.2752,5,1,11310,5159,,"[{""sql"": ""SELECT d.departamento_nombre, CAST(COUNT(p.ubigeo_provincia) AS INT) AS cantidad_provincias, ROUND(CAST(100.0 * COUNT(p.ubigeo_provincia) / NULLIF(SUM(COUNT(p.ubigeo_provincia)) OVER (), 0) AS DECIMAL), 2) AS porcentaje_del_total_nacional FROM tesis_onpe.catalogo_departamento AS d JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_departamento) GROUP BY d.departamento_nombre ORDER BY cantidad_provincias DESC, d.departamento_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""SELECT d.departamento_nombre, CAST(COUNT(p.ubigeo_provincia) AS INT) AS cantidad_provincias, CAST(100.0 * COUNT(p.ubigeo_provincia) / NULLIF(SUM(COUNT(p.ubigeo_provincia)) OVER (), 0) AS DECIMAL) AS porcentaje_del_total_nacional FROM tesis_onpe.catalogo_departamento AS d JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_departamento) GROUP BY d.departamento_nombre ORDER BY cantidad_provincias DESC, d.departamento_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Para cada departamento, cuántas provincias tiene y qué porcentaje representan del total nacional de provincias"",
+  ""granularidad"": ""Una fila por departamento"",
+  ""ambito_geografico"": ""departamento"",
+  ""filtros"": [],
+  ""metricas"": [
+    ""cantidad de provincias por departamento (COUNT de ubigeo_provincia)"",
+    ""porcentaje del total nacional de provincias (denominador: COUNT total de ubigeo_provincia en catalogo_provincia)""
+  ],
+  ""agrupacion"": [""departamento_nombre""],
+  ""orden_y_limite"": ""DESC por cantidad de provincias; ASC por departamento_nombre en caso de empate; sin límite"",
+  ""seleccion_esquema"": [
+    {""tabla"": ""catalogo_provincia"", ""columnas"": [""ubigeo_departamento"", ""ubigeo_provincia""]},
+    {""tabla"": ""catalogo_departamento"", ""columnas"": [""ubigeo_departamento"", ""departamento_nombre""]}
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""catalogo_departamento"", ""catalogo_provincia""]",False,False,ordenado: coincide,,,"[""D01"", ""D18"", ""D11"", ""D02"", ""D13"", ""D26"", ""D04"", ""D20""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D15,C027,desarrollo,media,"En cada provincia del departamento de Pasco, identifica la organización política con más votos válidos e incluye los empates y sus votos.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT vp.provincia_nombre, vp.organizacion_politica, vp.votos_validos FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'PASCO' AND vp.es_ganador_nivel ORDER BY vp.provincia_nombre ASC, vp.votos_validos DESC",True,True,True,True,72,9,True,False,True,True,False,0,1,departamento=PASCO,84.449,5,1,11466,6085,,"[{""sql"": ""SELECT vp.provincia_nombre, vp.organizacion_politica, vp.votos_validos FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'PASCO' AND vp.es_ganador_nivel ORDER BY vp.provincia_nombre, vp.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""SELECT vp.provincia_nombre, vp.organizacion_politica, vp.votos_validos FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'PASCO' AND vp.es_ganador_nivel ORDER BY vp.provincia_nombre ASC, vp.votos_validos DESC"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Identificar la organización política con más votos válidos en cada provincia del departamento de Pasco, incluyendo empates y sus votos"",
+  ""granularidad"": ""Una fila por provincia de Pasco y organización ganadora o empatada en votos válidos"",
+  ""ambito_geografico"": ""Provincia, restringida al departamento de Pasco"",
+  ""filtros"": [
+    ""departamento_nombre = 'PASCO'"",
+    ""es_ganador_nivel = true""
+  ],
+  ""metricas"": [
+    ""votos_validos (denominador implícito: total de votos válidos de la provincia, ya agregado en la vista)""
+  ],
+  ""agrupacion"": [
+    ""provincia (ubigeo_provincia)""
+  ],
+  ""orden_y_limite"": ""Ordenar por provincia_nombre ASC, luego por votos_validos DESC; sin límite; los empates se conservan porque es_ganador_nivel = true marca todas las organizaciones empatadas"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_provincia"",
+      ""columnas"": [""provincia_nombre"", ""organizacion_politica"", ""votos_validos"", ""es_ganador_nivel"", ""ubigeo_provincia""]
+    },
+    {
+      ""tabla"": ""catalogo_provincia"",
+      ""columnas"": [""ubigeo_provincia"", ""ubigeo_departamento""]
+    },
+    {
+      ""tabla"": ""catalogo_departamento"",
+      ""columnas"": [""ubigeo_departamento"", ""departamento_nombre""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""catalogo_departamento"", ""catalogo_provincia"", ""votos_provincia""]",True,False,multiconjunto: coincide,True,1/1,"[""D07"", ""D18"", ""D13"", ""D20"", ""D10"", ""D04"", ""D08"", ""D06""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D16,C028,desarrollo,media,"En Piura, identifica los distritos cuya participación ciudadana supera el promedio simple de su propia provincia. Muestra el porcentaje distrital, el promedio provincial y la diferencia en puntos porcentuales.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH base AS (SELECT g.distrito_nombre, t.porcentaje_participacion_ciudadana, AVG(t.porcentaje_participacion_ciudadana) OVER (PARTITION BY g.ubigeo_provincia) AS promedio_provincial FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE g.departamento_nombre = 'PIURA' AND t.porcentaje_participacion_ciudadana IS NOT NULL) SELECT distrito_nombre, porcentaje_participacion_ciudadana, promedio_provincial, porcentaje_participacion_ciudadana - promedio_provincial AS diferencia_puntos_porcentuales FROM base WHERE porcentaje_participacion_ciudadana > promedio_provincial ORDER BY diferencia_puntos_porcentuales DESC, distrito_nombre",True,True,True,True,72,7,True,False,True,True,False,0,1,departamento=PIURA,83.7857,5,1,12300,6203,,"[{""sql"": ""WITH base AS (SELECT g.distrito_nombre, t.porcentaje_participacion_ciudadana, AVG(t.porcentaje_participacion_ciudadana) OVER (PARTITION BY g.ubigeo_provincia) AS promedio_provincial FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE UPPER(g.departamento_nombre) = 'PIURA' AND t.porcentaje_participacion_ciudadana IS NOT NULL) SELECT distrito_nombre, ROUND(porcentaje_participacion_ciudadana, 3) AS porcentaje_participacion_ciudadana, ROUND(promedio_provincial, 3) AS promedio_provincial, ROUND(porcentaje_participacion_ciudadana - promedio_provincial, 3) AS diferencia_puntos_porcentuales FROM base WHERE porcentaje_participacion_ciudadana > promedio_provincial ORDER BY diferencia_puntos_porcentuales DESC, distrito_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""WITH base AS (SELECT g.distrito_nombre, t.porcentaje_participacion_ciudadana, AVG(t.porcentaje_participacion_ciudadana) OVER (PARTITION BY g.ubigeo_provincia) AS promedio_provincial FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE g.departamento_nombre = 'PIURA' AND t.porcentaje_participacion_ciudadana IS NOT NULL) SELECT distrito_nombre, porcentaje_participacion_ciudadana, promedio_provincial, porcentaje_participacion_ciudadana - promedio_provincial AS diferencia_puntos_porcentuales FROM base WHERE porcentaje_participacion_ciudadana > promedio_provincial ORDER BY diferencia_puntos_porcentuales DESC, distrito_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Identificar los distritos de Piura cuya participación ciudadana supera el promedio simple de los distritos de su propia provincia, mostrando el porcentaje distrital, el promedio provincial y la diferencia en puntos porcentuales."",
+  ""granularidad"": ""Una fila por distrito de Piura que supera el promedio provincial de participación ciudadana."",
+  ""ambito_geografico"": ""Distrito (restringido al departamento Piura)."",
+  ""filtros"": [
+    ""departamento_nombre = 'PIURA'"",
+    ""porcentaje_participacion_ciudadana (distrito) > AVG(porcentaje_participacion_ciudadana) del mismo ubigeo_provincia""
+  ],
+  ""metricas"": [
+    ""porcentaje_participacion_ciudadana del distrito (totales_distrito)"",
+    ""AVG(porcentaje_participacion_ciudadana) agrupado por ubigeo_provincia (promedio simple provincial)"",
+    ""diferencia = porcentaje distrital − promedio provincial (puntos porcentuales)""
+  ],
+  ""agrupacion"": [
+    ""ubigeo_distrito (fila resultante)"",
+    ""ubigeo_provincia (para calcular el promedio simple provincial)""
+  ],
+  ""orden_y_limite"": ""Sin orden ni límite explícitos en la pregunta; se sugiere ORDER BY diferencia DESC para resaltar los distritos con mayor exceso sobre el promedio provincial. Sin límite."",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""catalogo_geografia"",
+      ""columnas"": [""ubigeo_distrito"", ""distrito_nombre"", ""ubigeo_provincia"", ""provincia_nombre"", ""departamento_nombre""]
+    },
+    {
+      ""tabla"": ""totales_distrito"",
+      ""columnas"": [""ubigeo_distrito"", ""porcentaje_participacion_ciudadana""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""catalogo_geografia"", ""totales_distrito""]",False,False,multiconjunto: coincide,True,1/1,"[""D27"", ""D05"", ""D09"", ""D26"", ""D23"", ""D18"", ""D11"", ""D15""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D17,C031,desarrollo,media,¿En cuántos departamentos quedó en primer lugar cada organización política? Incluye las organizaciones que no ganaron ningún departamento y considera los empates como victoria.,V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT o.organizacion_politica, COUNT(v.ubigeo_departamento) AS departamentos_ganados FROM tesis_onpe.catalogo_organizacion AS o LEFT JOIN tesis_onpe.votos_departamento AS v ON o.codigo_organizacion = v.codigo_organizacion AND v.es_ganador_nivel = TRUE GROUP BY o.codigo_organizacion, o.organizacion_politica ORDER BY departamentos_ganados DESC, o.organizacion_politica",True,True,True,True,72,5,True,False,True,True,False,0,0,,45.8619,3,0,8045,3107,,"[{""sql"": ""SELECT o.organizacion_politica, COUNT(v.ubigeo_departamento) AS departamentos_ganados FROM tesis_onpe.catalogo_organizacion AS o LEFT JOIN tesis_onpe.votos_departamento AS v ON o.codigo_organizacion = v.codigo_organizacion AND v.es_ganador_nivel = TRUE GROUP BY o.codigo_organizacion, o.organizacion_politica ORDER BY departamentos_ganados DESC, o.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Contar en cuántos departamentos cada organización política quedó en primer lugar, incluyendo organizaciones sin departamentos ganados y tratando empates como victoria."",
+  ""granularidad"": ""Una fila por organización política (organizacion_politica)."",
+  ""ambito_geografico"": ""Departamento (25 departamentos del Perú)."",
+  ""filtros"": [
+    ""es_ganador_nivel = true (empates por primer lugar cuentan como victoria)"",
+    ""Incluir todas las organizaciones de catalogo_organizacion aunque no aparezcan en votos_departamento (LEFT JOIN)""
+  ],
+  ""metricas"": [
+    ""departamentos_ganados = COUNT(ubigeo_departamento) donde es_ganador_nivel = true; COALESCE a 0 para organizaciones sin ganancia""
+  ],
+  ""agrupacion"": [
+    ""codigo_organizacion"",
+    ""organizacion_politica""
+  ],
+  ""orden_y_limite"": ""ORDER BY departamentos_ganados DESC, organizacion_politica ASC; sin LIMIT."",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""catalogo_organizacion"",
+      ""columnas"": [""codigo_organizacion"", ""organizacion_politica""]
+    },
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""codigo_organizacion"", ""ubigeo_departamento"", ""es_ganador_nivel""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_organizacion"", ""votos_departamento""]",True,False,multiconjunto: coincide,,,"[""D07"", ""D10"", ""D15"", ""D22"", ""D13"", ""D20"", ""D18"", ""D02""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D18,C032,desarrollo,media,"En la provincia de Piura, departamento de Piura, ¿qué porcentaje de los votos válidos obtuvo cada organización política? Ordena de mayor a menor porcentaje.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT vp.organizacion_politica, 100.0 * vp.votos_validos / NULLIF(SUM(vp.votos_validos) OVER (PARTITION BY vp.ubigeo_provincia), 0) AS porcentaje_votos_validos FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(p.provincia_nombre) = 'PIURA' AND UPPER(d.departamento_nombre) = 'PIURA' ORDER BY porcentaje_votos_validos DESC, vp.organizacion_politica",True,True,True,True,72,10,True,False,True,True,False,0,0,provincia=PIURA; departamento=PIURA,48.4347,3,0,8057,3574,,"[{""sql"": ""SELECT vp.organizacion_politica, 100.0 * vp.votos_validos / NULLIF(SUM(vp.votos_validos) OVER (PARTITION BY vp.ubigeo_provincia), 0) AS porcentaje_votos_validos FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(p.provincia_nombre) = 'PIURA' AND UPPER(d.departamento_nombre) = 'PIURA' ORDER BY porcentaje_votos_validos DESC, vp.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Porcentaje de votos válidos obtenido por cada organización política en la provincia de Piura (departamento Piura)"",
+  ""granularidad"": ""Una fila por organización política dentro de la provincia de Piura"",
+  ""ambito_geografico"": ""Provincia (Piura, departamento Piura)"",
+  ""filtros"": [
+    ""catalogo_provincia.provincia_nombre = 'PIURA'"",
+    ""catalogo_departamento.departamento_nombre = 'PIURA'""
+  ],
+  ""metricas"": [
+    ""porcentaje_votos_validos = votos_validos / SUM(votos_validos) OVER (PARTITION BY ubigeo_provincia) * 100""
+  ],
+  ""agrupacion"": [
+    ""organizacion_politica""
+  ],
+  ""orden_y_limite"": ""ORDER BY porcentaje_votos_validos DESC; sin límite; empates por organizacion_politica ASC"",
+  ""seleccion_esquema"": [
+    {""tabla"": ""votos_provincia"", ""columnas"": [""ubigeo_provincia"", ""provincia_nombre"", ""codigo_organizacion"", ""organizacion_politica"", ""votos_validos""]},
+    {""tabla"": ""catalogo_provincia"", ""columnas"": [""ubigeo_provincia"", ""ubigeo_departamento"", ""provincia_nombre""]},
+    {""tabla"": ""catalogo_departamento"", ""columnas"": [""ubigeo_departamento"", ""departamento_nombre""]}
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_departamento"", ""catalogo_provincia"", ""votos_provincia""]",False,False,ordenado: coincide,True,2/2,"[""D13"", ""D02"", ""D15"", ""D26"", ""D07"", ""D08"", ""D20"", ""D06""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D19,C033,desarrollo,media,"Para cada organización, muestra en cuántos departamentos obtuvo votos válidos mayores que cero y su promedio de votos válidos únicamente en esos departamentos.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT organizacion_politica, COUNT(ubigeo_departamento) AS departamentos_con_votos, AVG(votos_validos) AS promedio_votos_validos FROM tesis_onpe.votos_departamento WHERE votos_validos > 0 GROUP BY codigo_organizacion, organizacion_politica ORDER BY organizacion_politica",True,True,False,False,72,4,True,False,True,True,False,0,0,,37.597,3,0,7047,2600,,"[{""sql"": ""SELECT organizacion_politica, COUNT(ubigeo_departamento) AS departamentos_con_votos, AVG(votos_validos) AS promedio_votos_validos FROM tesis_onpe.votos_departamento WHERE votos_validos > 0 GROUP BY codigo_organizacion, organizacion_politica ORDER BY organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Para cada organización política, cuántos departamentos obtuvo votos válidos mayores a cero y el promedio de votos válidos únicamente en esos departamentos"",
+  ""granularidad"": ""Una fila por organización política"",
+  ""ambito_geografico"": ""Nacional (agregado sobre todos los departamentos)"",
+  ""filtros"": [""votos_validos > 0""],
+  ""metricas"": [""COUNT de departamentos con votos_validos > 0"", ""AVG de votos_validos (solo sobre filas con votos_validos > 0)""],
+  ""agrupacion"": [""codigo_organizacion"", ""organizacion_politica""],
+  ""orden_y_limite"": ""Sin orden ni límite especificados en la pregunta"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""codigo_organizacion"", ""organizacion_politica"", ""ubigeo_departamento"", ""votos_validos""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""votos_departamento""]",False,False,multiconjunto: filas 35 vs 36 esperadas,,,"[""D06"", ""D13"", ""D08"", ""D18"", ""D10"", ""D28"", ""D20"", ""D07""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D20,C037,desarrollo,alta,"Para cada departamento, identifica la organización u organizaciones con más votos válidos. Muestra sus votos, el porcentaje que representan dentro del departamento y el porcentaje de sus votos nacionales que obtuvo allí; conserva los empates.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH ganadores AS (SELECT ubigeo_departamento, departamento_nombre, codigo_organizacion, organizacion_politica, votos_validos, es_ganador_nivel, SUM(votos_validos) OVER (PARTITION BY ubigeo_departamento) AS total_departamento FROM tesis_onpe.votos_departamento) SELECT g.departamento_nombre, g.organizacion_politica, g.votos_validos, 100.0 * g.votos_validos / NULLIF(g.total_departamento, 0) AS porcentaje_dentro_departamento, 100.0 * g.votos_validos / NULLIF(n.votos_validos, 0) AS porcentaje_votos_nacionales_obtenidos_aqui FROM ganadores AS g JOIN tesis_onpe.votos_nacional AS n USING (codigo_organizacion) WHERE g.es_ganador_nivel ORDER BY g.departamento_nombre, g.organizacion_politica",True,True,True,True,72,8,True,False,True,True,False,0,0,,77.2332,3,0,7912,6081,,"[{""sql"": ""WITH ganadores AS (SELECT ubigeo_departamento, departamento_nombre, codigo_organizacion, organizacion_politica, votos_validos, es_ganador_nivel, SUM(votos_validos) OVER (PARTITION BY ubigeo_departamento) AS total_departamento FROM tesis_onpe.votos_departamento) SELECT g.departamento_nombre, g.organizacion_politica, g.votos_validos, 100.0 * g.votos_validos / NULLIF(g.total_departamento, 0) AS porcentaje_dentro_departamento, 100.0 * g.votos_validos / NULLIF(n.votos_validos, 0) AS porcentaje_votos_nacionales_obtenidos_aqui FROM ganadores AS g JOIN tesis_onpe.votos_nacional AS n USING (codigo_organizacion) WHERE g.es_ganador_nivel ORDER BY g.departamento_nombre, g.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Identificar la organización u organizaciones con más votos válidos en cada departamento, mostrando sus votos, el porcentaje que representan dentro del departamento y el porcentaje de sus votos nacionales que obtuvo allí, conservando empates."",
+  ""granularidad"": ""Una fila por departamento y organización ganadora (empates conservados)"",
+  ""ambito_geografico"": ""departamento"",
+  ""filtros"": [
+    ""es_ganador_nivel = true (conserva empates)""
+  ],
+  ""metricas"": [
+    ""votos_validos (votos de la organización en el departamento)"",
+    ""porcentaje_dentro_departamento = votos_validos / SUM(votos_validos) OVER (PARTITION BY ubigeo_departamento)"",
+    ""porcentaje_votos_nacionales_obtenidos_aqui = votos_validos_departamento / votos_nacional.votos_validos""
+  ],
+  ""agrupacion"": [
+    ""ubigeo_departamento"",
+    ""departamento_nombre"",
+    ""codigo_organizacion"",
+    ""organizacion_politica""
+  ],
+  ""orden_y_limite"": ""Ordenar por departamento_nombre ASC, organizacion_politica ASC; sin límite; empates conservados mediante es_ganador_nivel"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [
+        ""ubigeo_departamento"",
+        ""departamento_nombre"",
+        ""codigo_organizacion"",
+        ""organizacion_politica"",
+        ""votos_validos"",
+        ""es_ganador_nivel""
+      ]
+    },
+    {
+      ""tabla"": ""votos_nacional"",
+      ""columnas"": [
+        ""codigo_organizacion"",
+        ""votos_validos""
+      ]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""votos_departamento"", ""votos_nacional""]",False,False,multiconjunto: coincide,,,"[""D13"", ""D15"", ""D18"", ""D28"", ""D07"", ""D06"", ""D02"", ""D08""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D21,C045,desarrollo,alta,Valida por departamento si la suma de votos válidos agregados por provincia coincide con la suma directa del nivel departamental. Muestra ambas sumas y la diferencia.,V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH suma_provincias AS (SELECT cp.ubigeo_departamento, SUM(vp.votos_validos) AS total FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS cp USING (ubigeo_provincia) GROUP BY cp.ubigeo_departamento), suma_departamento AS (SELECT ubigeo_departamento, departamento_nombre, SUM(votos_validos) AS total FROM tesis_onpe.votos_departamento GROUP BY ubigeo_departamento, departamento_nombre) SELECT sd.departamento_nombre, sp.total AS suma_votos_por_provincia, sd.total AS suma_votos_departamento, sp.total - sd.total AS diferencia FROM suma_departamento AS sd JOIN suma_provincias AS sp USING (ubigeo_departamento) ORDER BY sd.departamento_nombre",True,True,True,True,72,9,True,False,True,True,False,0,0,,53.5443,3,0,8152,4042,,"[{""sql"": ""WITH suma_provincias AS (SELECT cp.ubigeo_departamento, SUM(vp.votos_validos) AS total FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS cp USING (ubigeo_provincia) GROUP BY cp.ubigeo_departamento), suma_departamento AS (SELECT ubigeo_departamento, departamento_nombre, SUM(votos_validos) AS total FROM tesis_onpe.votos_departamento GROUP BY ubigeo_departamento, departamento_nombre) SELECT sd.departamento_nombre, sp.total AS suma_votos_por_provincia, sd.total AS suma_votos_departamento, sp.total - sd.total AS diferencia FROM suma_departamento AS sd JOIN suma_provincias AS sp USING (ubigeo_departamento) ORDER BY sd.departamento_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Validar por departamento si la suma de votos válidos agregados por provincia coincide con la suma directa del nivel departamental, mostrando ambas sumas y la diferencia."",
+  ""granularidad"": ""Una fila por departamento"",
+  ""ambito_geografico"": ""departamento"",
+  ""filtros"": [],
+  ""metricas"": [
+    ""SUM(votos_validos) de votos_provincia agrupado por ubigeo_departamento → suma_provincias"",
+    ""SUM(votos_validos) de votos_departamento agrupado por ubigeo_departamento → suma_departamento"",
+    ""diferencia = suma_provincias - suma_departamento""
+  ],
+  ""agrupacion"": [""ubigeo_departamento"", ""departamento_nombre""],
+  ""orden_y_limite"": ""ordenar por departamento_nombre ASC, sin límite"",
+  ""seleccion_esquema"": [
+    {""tabla"": ""votos_provincia"", ""columnas"": [""ubigeo_provincia"", ""votos_validos""]},
+    {""tabla"": ""catalogo_provincia"", ""columnas"": [""ubigeo_provincia"", ""ubigeo_departamento""]},
+    {""tabla"": ""votos_departamento"", ""columnas"": [""ubigeo_departamento"", ""departamento_nombre"", ""votos_validos""]}
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_provincia"", ""votos_departamento"", ""votos_provincia""]",False,False,multiconjunto: coincide,,,"[""D25"", ""D03"", ""D15"", ""D04"", ""D30"", ""D09"", ""D18"", ""D12""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D22,C048,desarrollo,alta,"Para cada departamento, muestra la organización o las organizaciones empatadas en primer lugar, los votos del primer puesto, los votos del segundo puesto, el margen absoluto y el margen porcentual calculado sobre los votos del primer puesto. Si hay empate en primer lugar, el margen debe ser cero.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH dept_stats AS (SELECT ubigeo_departamento, MAX(CASE WHEN ranking_votos_nivel = 1 THEN votos_validos END) AS votos_primer, MAX(CASE WHEN ranking_votos_nivel = 2 THEN votos_validos END) AS votos_segundo, COUNT(CASE WHEN ranking_votos_nivel = 1 THEN 1 END) AS cantidad_primer FROM tesis_onpe.votos_departamento GROUP BY ubigeo_departamento) SELECT v.departamento_nombre, v.organizacion_politica, d.votos_primer, d.votos_segundo, CASE WHEN d.cantidad_primer > 1 THEN 0 ELSE d.votos_primer - d.votos_segundo END AS margen_absoluto, CASE WHEN d.cantidad_primer > 1 THEN 0 ELSE 100.0 * (d.votos_primer - d.votos_segundo) / NULLIF(d.votos_primer, 0) END AS margen_porcentual FROM tesis_onpe.votos_departamento AS v JOIN dept_stats AS d USING (ubigeo_departamento) WHERE v.ranking_votos_nivel = 1 ORDER BY v.departamento_nombre, v.organizacion_politica",True,True,True,True,72,7,True,False,True,True,False,0,0,,79.9585,3,0,7722,6324,,"[{""sql"": ""WITH dept_stats AS (SELECT ubigeo_departamento, MAX(CASE WHEN ranking_votos_nivel = 1 THEN votos_validos END) AS votos_primer, MAX(CASE WHEN ranking_votos_nivel = 2 THEN votos_validos END) AS votos_segundo, COUNT(CASE WHEN ranking_votos_nivel = 1 THEN 1 END) AS cantidad_primer FROM tesis_onpe.votos_departamento GROUP BY ubigeo_departamento) SELECT v.departamento_nombre, v.organizacion_politica, d.votos_primer, d.votos_segundo, CASE WHEN d.cantidad_primer > 1 THEN 0 ELSE d.votos_primer - d.votos_segundo END AS margen_absoluto, CASE WHEN d.cantidad_primer > 1 THEN 0 ELSE 100.0 * (d.votos_primer - d.votos_segundo) / NULLIF(d.votos_primer, 0) END AS margen_porcentual FROM tesis_onpe.votos_departamento AS v JOIN dept_stats AS d USING (ubigeo_departamento) WHERE v.ranking_votos_nivel = 1 ORDER BY v.departamento_nombre, v.organizacion_politica"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Para cada departamento, mostrar la organización o organizaciones empatadas en primer lugar, los votos del primer puesto, los votos del segundo puesto, el margen absoluto y el margen porcentual calculado sobre los votos del primer puesto (cero en caso de empate en primer lugar)."",
+  ""granularidad"": ""Una fila por departamento"",
+  ""ambito_geografico"": ""Departamento"",
+  ""filtros"": [],
+  ""metricas"": [
+    ""votos_validos del primer puesto (ranking_votos_nivel = 1)"",
+    ""votos_validos del segundo puesto (ranking_votos_nivel = 2)"",
+    ""margen absoluto = votos primer puesto − votos segundo puesto; 0 si hay empate en primer lugar"",
+    ""margen porcentual = margen absoluto / votos primer puesto; 0 si hay empate en primer lugar""
+  ],
+  ""agrupacion"": [""departamento_nombre""],
+  ""orden_y_limite"": ""Sin orden ni límite especificados en la pregunta"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [
+        ""ubigeo_departamento"",
+        ""departamento_nombre"",
+        ""codigo_organizacion"",
+        ""organizacion_politica"",
+        ""votos_validos"",
+        ""ranking_votos_nivel"",
+        ""es_ganador_nivel""
+      ]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""votos_departamento""]",False,False,multiconjunto: coincide,,,"[""D07"", ""D17"", ""D10"", ""D20"", ""D26"", ""D15"", ""D19"", ""D18""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D23,C055,desarrollo,media,"¿Cuál fue el porcentaje de participación ciudadana en el distrito de San Martín de Porres, en Lima?",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,SELECT t.porcentaje_participacion_ciudadana FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE UPPER(g.distrito_nombre) = 'SAN MARTÍN DE PORRES' AND UPPER(g.departamento_nombre) = 'LIMA',True,True,True,True,72,5,True,False,True,True,False,0,0,distrito=SAN MARTÍN DE PORRES; departamento=LIMA,34.8271,3,0,7955,2373,,"[{""sql"": ""SELECT t.porcentaje_participacion_ciudadana FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE UPPER(g.distrito_nombre) = 'SAN MARTÍN DE PORRES' AND UPPER(g.departamento_nombre) = 'LIMA'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Porcentaje de participación ciudadana en el distrito de San Martín de Porres, Lima"",
+  ""granularidad"": ""Una fila por el distrito de San Martín de Porres"",
+  ""ambito_geografico"": ""distrito"",
+  ""filtros"": [
+    ""distrito_nombre = 'San Martín de Porres'"",
+    ""departamento_nombre = 'LIMA'""
+  ],
+  ""metricas"": [
+    ""porcentaje_participacion_ciudadana (denominador implícito: total de electores habilitados del distrito)""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""Sin orden ni límite; se espera una única fila"",
+  ""seleccion_esquema"": [
+    {""tabla"": ""totales_distrito"", ""columnas"": [""porcentaje_participacion_ciudadana"", ""ubigeo_distrito""]},
+    {""tabla"": ""catalogo_geografia"", ""columnas"": [""distrito_nombre"", ""departamento_nombre"", ""ubigeo_distrito""]}
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_geografia"", ""totales_distrito""]",True,False,multiconjunto: coincide,True,2/2,"[""D05"", ""D27"", ""D16"", ""D09"", ""D02"", ""D24"", ""D28"", ""D01""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D24,C061,desarrollo,media,"¿Cuántos votos emitidos y cuántos votos válidos hubo en el distrito de Jaén, en Cajamarca?",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT t.total_votos_emitidos, t.total_votos_validos_distrito FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE UPPER(g.distrito_nombre) = 'JAÉN' AND UPPER(g.departamento_nombre) = 'CAJAMARCA'",True,True,True,True,72,6,True,False,True,True,False,0,0,distrito=JAÉN; departamento=CAJAMARCA,30.7867,3,0,7039,2089,,"[{""sql"": ""SELECT t.total_votos_emitidos, t.total_votos_validos_distrito FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_geografia AS g USING (ubigeo_distrito) WHERE UPPER(g.distrito_nombre) = 'JAÉN' AND UPPER(g.departamento_nombre) = 'CAJAMARCA'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Obtener la cantidad de votos emitidos y votos válidos en el distrito de Jaén, departamento de Cajamarca"",
+  ""granularidad"": ""Una fila por distrito (Jaén, Cajamarca)"",
+  ""ambito_geografico"": ""distrito"",
+  ""filtros"": [
+    ""distrito_nombre = 'Jaén'"",
+    ""departamento_nombre = 'Cajamarca'""
+  ],
+  ""metricas"": [
+    ""total_votos_emitidos"",
+    ""total_votos_validos_distrito""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""sin orden ni límite; una única fila esperada"",
+  ""seleccion_esquema"": [
+    {""tabla"": ""totales_distrito"", ""columnas"": [""ubigeo_distrito"", ""total_votos_emitidos"", ""total_votos_validos_distrito""]},
+    {""tabla"": ""catalogo_geografia"", ""columnas"": [""ubigeo_distrito"", ""distrito_nombre"", ""departamento_nombre""]}
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_geografia"", ""totales_distrito""]",True,False,multiconjunto: coincide,True,2/2,"[""D04"", ""D09"", ""D12"", ""D06"", ""D10"", ""D28"", ""D07"", ""D08""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D25,C076,desarrollo,alta,"En cada provincia de Cusco, compara los votos válidos de Juntos por el Perú con los de Fuerza Popular. Muestra los votos de ambas y la diferencia (Juntos por el Perú menos Fuerza Popular), de mayor a menor diferencia.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT vp.provincia_nombre, SUM(vp.votos_validos) FILTER(WHERE UPPER(vp.organizacion_politica) = 'JUNTOS POR EL PERÚ') AS votos_juntos_por_el_peru, SUM(vp.votos_validos) FILTER(WHERE UPPER(vp.organizacion_politica) = 'FUERZA POPULAR') AS votos_fuerza_popular, SUM(vp.votos_validos) FILTER(WHERE UPPER(vp.organizacion_politica) = 'JUNTOS POR EL PERÚ') - SUM(vp.votos_validos) FILTER(WHERE UPPER(vp.organizacion_politica) = 'FUERZA POPULAR') AS diferencia FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'CUSCO' AND UPPER(vp.organizacion_politica) IN ('JUNTOS POR EL PERÚ', 'FUERZA POPULAR') GROUP BY vp.ubigeo_provincia, vp.provincia_nombre ORDER BY diferencia DESC, vp.provincia_nombre",True,True,True,True,72,11,True,False,True,True,False,0,0,departamento=CUSCO; organizacion=JUNTOS POR EL PERÚ; organizacion=FUERZA POPULAR,53.1862,3,0,8844,3913,,"[{""sql"": ""SELECT vp.provincia_nombre, SUM(vp.votos_validos) FILTER(WHERE UPPER(vp.organizacion_politica) = 'JUNTOS POR EL PERÚ') AS votos_juntos_por_el_peru, SUM(vp.votos_validos) FILTER(WHERE UPPER(vp.organizacion_politica) = 'FUERZA POPULAR') AS votos_fuerza_popular, SUM(vp.votos_validos) FILTER(WHERE UPPER(vp.organizacion_politica) = 'JUNTOS POR EL PERÚ') - SUM(vp.votos_validos) FILTER(WHERE UPPER(vp.organizacion_politica) = 'FUERZA POPULAR') AS diferencia FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'CUSCO' AND UPPER(vp.organizacion_politica) IN ('JUNTOS POR EL PERÚ', 'FUERZA POPULAR') GROUP BY vp.ubigeo_provincia, vp.provincia_nombre ORDER BY diferencia DESC, vp.provincia_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Comparar los votos válidos de Juntos por el Perú y Fuerza Popular en cada provincia del departamento de Cusco, mostrando los votos de ambas y la diferencia (JPP − FP), ordenada de mayor a menor diferencia."",
+  ""granularidad"": ""Una fila por provincia dentro del departamento de Cusco."",
+  ""ambito_geografico"": ""Provincia, restringida al departamento Cusco."",
+  ""filtros"": [
+    ""departamento_nombre = 'CUSCO'"",
+    ""organizacion_politica IN ('JUNTOS POR EL PERÚ', 'FUERZA POPULAR')""
+  ],
+  ""metricas"": [
+    ""votos_validos de JUNTOS POR EL PERÚ"",
+    ""votos_validos de FUERZA POPULAR"",
+    ""diferencia = votos_validos(JPP) − votos_validos(FP)""
+  ],
+  ""agrupacion"": [
+    ""ubigeo_provincia"",
+    ""provincia_nombre""
+  ],
+  ""orden_y_limite"": ""ORDER BY diferencia DESC; sin límite; empates resueltos por provincia_nombre ASC."",
+  ""seleccion_esquema"": [
+    {""tabla"": ""votos_provincia"", ""columnas"": [""ubigeo_provincia"", ""provincia_nombre"", ""codigo_organizacion"", ""organizacion_politica"", ""votos_validos""]},
+    {""tabla"": ""catalogo_provincia"", ""columnas"": [""ubigeo_provincia"", ""ubigeo_departamento""]},
+    {""tabla"": ""catalogo_departamento"", ""columnas"": [""ubigeo_departamento"", ""departamento_nombre""]},
+    {""tabla"": ""catalogo_organizacion"", ""columnas"": [""codigo_organizacion"", ""organizacion_politica""]}
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_departamento"", ""catalogo_organizacion"", ""catalogo_provincia"", ""votos_provincia""]",True,False,ordenado: coincide,True,3/3,"[""D29"", ""D26"", ""D18"", ""D21"", ""D30"", ""D11"", ""D03"", ""D12""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D26,C081,desarrollo,alta,"En cada provincia de La Libertad, calcula la diferencia en puntos porcentuales entre el primer y el segundo lugar, usando el porcentaje de votos válidos de la provincia. Ordena de mayor a menor diferencia.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH ranked AS (SELECT vp.ubigeo_provincia, vp.provincia_nombre, vp.votos_validos, vp.ranking_votos_nivel, SUM(vp.votos_validos) OVER (PARTITION BY vp.ubigeo_provincia) AS total_votos_provincia FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'LA LIBERTAD') SELECT provincia_nombre, 100.0 * MAX(CASE WHEN ranking_votos_nivel = 1 THEN votos_validos END) / NULLIF(MAX(total_votos_provincia), 0) - 100.0 * MAX(CASE WHEN ranking_votos_nivel = 2 THEN votos_validos END) / NULLIF(MAX(total_votos_provincia), 0) AS diferencia_pp FROM ranked GROUP BY ubigeo_provincia, provincia_nombre ORDER BY diferencia_pp DESC, provincia_nombre",True,True,True,True,72,8,True,False,True,True,False,0,0,departamento=LA LIBERTAD,71.3365,3,0,8688,5583,,"[{""sql"": ""WITH ranked AS (SELECT vp.ubigeo_provincia, vp.provincia_nombre, vp.votos_validos, vp.ranking_votos_nivel, SUM(vp.votos_validos) OVER (PARTITION BY vp.ubigeo_provincia) AS total_votos_provincia FROM tesis_onpe.votos_provincia AS vp JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS d USING (ubigeo_departamento) WHERE UPPER(d.departamento_nombre) = 'LA LIBERTAD') SELECT provincia_nombre, 100.0 * MAX(CASE WHEN ranking_votos_nivel = 1 THEN votos_validos END) / NULLIF(MAX(total_votos_provincia), 0) - 100.0 * MAX(CASE WHEN ranking_votos_nivel = 2 THEN votos_validos END) / NULLIF(MAX(total_votos_provincia), 0) AS diferencia_pp FROM ranked GROUP BY ubigeo_provincia, provincia_nombre ORDER BY diferencia_pp DESC, provincia_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Diferencia en puntos porcentuales entre el primer y el segundo lugar en votos válidos, por provincia del departamento La Libertad"",
+  ""granularidad"": ""Una fila por provincia de La Libertad"",
+  ""ambito_geografico"": ""Provincia (restringida al departamento LA LIBERTAD)"",
+  ""filtros"": [
+    ""departamento_nombre = 'LA LIBERTAD'""
+  ],
+  ""metricas"": [
+    ""diferencia_pp = (votos_validos_1er / total_votos_validos_provincia * 100) - (votos_validos_2do / total_votos_validos_provincia * 100), donde total_votos_validos_provincia = SUM(votos_validos) de todas las organizaciones en esa provincia""
+  ],
+  ""agrupacion"": [
+    ""ubigeo_provincia"",
+    ""provincia_nombre""
+  ],
+  ""orden_y_limite"": ""DESC por diferencia_pp; sin límite; sin regla especial de empates"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_provincia"",
+      ""columnas"": [""ubigeo_provincia"", ""provincia_nombre"", ""votos_validos"", ""ranking_votos_nivel""]
+    },
+    {
+      ""tabla"": ""catalogo_provincia"",
+      ""columnas"": [""ubigeo_provincia"", ""ubigeo_departamento""]
+    },
+    {
+      ""tabla"": ""catalogo_departamento"",
+      ""columnas"": [""ubigeo_departamento"", ""departamento_nombre""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_departamento"", ""catalogo_provincia"", ""votos_provincia""]",False,False,ordenado: coincide,True,1/1,"[""D10"", ""D18"", ""D25"", ""D09"", ""D11"", ""D13"", ""D28"", ""D02""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D27,C082,desarrollo,alta,"Compara la participación ciudadana del distrito Coronel Gregorio Albarracín Lanchipa con el promedio simple de los distritos de la provincia de Tacna. Muestra el porcentaje del distrito, el promedio provincial y la diferencia en puntos porcentuales.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH base AS (SELECT d.distrito_nombre, p.provincia_nombre, dep.departamento_nombre, t.porcentaje_participacion_ciudadana, AVG(t.porcentaje_participacion_ciudadana) OVER (PARTITION BY p.ubigeo_provincia) AS promedio_provincial FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_distrito AS d USING (ubigeo_distrito) JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS dep USING (ubigeo_departamento) WHERE t.porcentaje_participacion_ciudadana IS NOT NULL) SELECT porcentaje_participacion_ciudadana, promedio_provincial, porcentaje_participacion_ciudadana - promedio_provincial AS diferencia_puntos_porcentuales FROM base WHERE distrito_nombre = 'Coronel Gregorio Albarracín Lanchipa' AND provincia_nombre = 'Tacna' AND departamento_nombre = 'TACNA'",True,True,False,True,72,10,True,False,True,True,False,0,1,distrito=CORONEL GREGORIO ALBARRACÍN LANCHIPA; provincia=TACNA,112.5859,5,1,13769,8681,,"[{""sql"": ""WITH base AS (SELECT d.distrito_nombre, dep.departamento_nombre, t.porcentaje_participacion_ciudadana, AVG(t.porcentaje_participacion_ciudadana) OVER (PARTITION BY p.ubigeo_provincia) AS promedio_provincial FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_distrito AS d USING (ubigeo_distrito) JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS dep USING (ubigeo_departamento) WHERE t.porcentaje_participacion_ciudadana IS NOT NULL) SELECT distrito_nombre, porcentaje_participacion_ciudadana, ROUND(promedio_provincial, 3) AS promedio_provincial, ROUND(porcentaje_participacion_ciudadana - promedio_provincial, 3) AS diferencia_puntos_porcentuales FROM base WHERE UPPER(distrito_nombre) = 'CORONEL GREGORIO ALBARRACÍN LANCHIPA' AND UPPER(departamento_nombre) = 'TACNA'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""WITH base AS (SELECT d.distrito_nombre, p.provincia_nombre, dep.departamento_nombre, t.porcentaje_participacion_ciudadana, AVG(t.porcentaje_participacion_ciudadana) OVER (PARTITION BY p.ubigeo_provincia) AS promedio_provincial FROM tesis_onpe.totales_distrito AS t JOIN tesis_onpe.catalogo_distrito AS d USING (ubigeo_distrito) JOIN tesis_onpe.catalogo_provincia AS p USING (ubigeo_provincia) JOIN tesis_onpe.catalogo_departamento AS dep USING (ubigeo_departamento) WHERE t.porcentaje_participacion_ciudadana IS NOT NULL) SELECT porcentaje_participacion_ciudadana, promedio_provincial, porcentaje_participacion_ciudadana - promedio_provincial AS diferencia_puntos_porcentuales FROM base WHERE distrito_nombre = 'Coronel Gregorio Albarracín Lanchipa' AND provincia_nombre = 'Tacna' AND departamento_nombre = 'TACNA'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Comparar el porcentaje de participación ciudadana del distrito Coronel Gregorio Albarracín Lanchipa con el promedio simple de participación de todos los distritos de la provincia de Tacna, y expresar la diferencia en puntos porcentuales."",
+  ""granularidad"": ""Una única fila que contiene: el porcentaje de participación del distrito específico, el promedio simple de participación de los distritos de su provincia, y la diferencia (puntos porcentuales)."",
+  ""ambito_geografico"": ""Distrito (Coronel Gregorio Albarracín Lanchipa) contrastado con el promedio de los distritos de la provincia de Tacna (departamento TACNA)."",
+  ""filtros"": [
+    ""distrito_nombre = 'Coronel Gregorio Albarracín Lanchipa'"",
+    ""provincia_nombre = 'Tacna'"",
+    ""departamento_nombre = 'TACNA'""
+  ],
+  ""metricas"": [
+    ""porcentaje_participacion_ciudadana del distrito (valor directo de totales_distrito)"",
+    ""AVG(porcentaje_participacion_ciudadana) sobre todos los distritos de la provincia de Tacna (promedio simple)"",
+    ""diferencia = porcentaje_distrito - promedio_provincial (puntos porcentuales)""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""Sin orden ni límite; se espera exactamente una fila de resultado."",
+  ""seleccion_esquema"": [
+    {""tabla"": ""totales_distrito"", ""columnas"": [""porcentaje_participacion_ciudadana"", ""ubigeo_distrito""]},
+    {""tabla"": ""catalogo_distrito"", ""columnas"": [""distrito_nombre"", ""ubigeo_distrito"", ""ubigeo_provincia""]},
+    {""tabla"": ""catalogo_provincia"", ""columnas"": [""provincia_nombre"", ""ubigeo_provincia"", ""ubigeo_departamento""]},
+    {""tabla"": ""catalogo_departamento"", ""columnas"": [""departamento_nombre"", ""ubigeo_departamento""]}
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""catalogo_departamento"", ""catalogo_distrito"", ""catalogo_provincia"", ""totales_distrito""]",False,False,multiconjunto: filas 0 vs 1 esperadas,True,2/2,"[""D16"", ""D05"", ""D09"", ""D23"", ""D26"", ""D12"", ""D25"", ""D11""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D28,C084,desarrollo,alta,"Para Alianza para el Progreso, muestra sus votos válidos en La Libertad, sus votos válidos nacionales y qué porcentaje de sus votos nacionales obtuvo en La Libertad.",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT d.votos_validos AS votos_validos_la_libertad, n.votos_validos AS votos_validos_nacionales, 100.0 * d.votos_validos / NULLIF(n.votos_validos, 0) AS porcentaje_votos_nacionales_en_la_libertad FROM tesis_onpe.votos_departamento AS d JOIN tesis_onpe.votos_nacional AS n USING (codigo_organizacion) WHERE UPPER(d.organizacion_politica) = 'ALIANZA PARA EL PROGRESO' AND UPPER(d.departamento_nombre) = 'LA LIBERTAD'",True,True,True,True,72,6,True,False,True,True,False,0,1,departamento=LA LIBERTAD; organizacion=ALIANZA PARA EL PROGRESO,67.0158,5,1,11369,4913,,"[{""sql"": ""SELECT d.votos_validos AS votos_validos_la_libertad, n.votos_validos AS votos_validos_nacionales, ROUND(100.0 * d.votos_validos / NULLIF(n.votos_validos, 0), 2) AS porcentaje_votos_nacionales_en_la_libertad FROM tesis_onpe.votos_departamento AS d JOIN tesis_onpe.votos_nacional AS n USING (codigo_organizacion) WHERE UPPER(d.organizacion_politica) = 'ALIANZA PARA EL PROGRESO' AND UPPER(d.departamento_nombre) = 'LA LIBERTAD'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}, {""sql"": ""SELECT d.votos_validos AS votos_validos_la_libertad, n.votos_validos AS votos_validos_nacionales, 100.0 * d.votos_validos / NULLIF(n.votos_validos, 0) AS porcentaje_votos_nacionales_en_la_libertad FROM tesis_onpe.votos_departamento AS d JOIN tesis_onpe.votos_nacional AS n USING (codigo_organizacion) WHERE UPPER(d.organizacion_politica) = 'ALIANZA PARA EL PROGRESO' AND UPPER(d.departamento_nombre) = 'LA LIBERTAD'"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Votos válidos de ALIANZA PARA EL PROGRESO en el departamento de La Libertad, sus votos válidos a nivel nacional, y el porcentaje de sus votos nacionales que corresponden a La Libertad"",
+  ""granularidad"": ""Una fila única: la organización ALIANZA PARA EL PROGRESO en el departamento La Libertad con su contraparte nacional"",
+  ""ambito_geografico"": ""Departamento (La Libertad) y Nacional (Perú)"",
+  ""filtros"": [
+    ""organizacion_politica = 'ALIANZA PARA EL PROGRESO'"",
+    ""departamento_nombre = 'LA LIBERTAD'""
+  ],
+  ""metricas"": [
+    ""votos_validos en La Libertad (votos_departamento.votos_validos)"",
+    ""votos_validos nacionales (votos_nacional.votos_validos)"",
+    ""porcentaje = (votos_validos_La_Libertad / votos_validos_nacional) * 100""
+  ],
+  ""agrupacion"": [],
+  ""orden_y_limite"": ""Sin orden ni límite; se espera exactamente una fila"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""departamento_nombre"", ""organizacion_politica"", ""votos_validos"", ""codigo_organizacion""]
+    },
+    {
+      ""tabla"": ""votos_nacional"",
+      ""columnas"": [""codigo_organizacion"", ""votos_validos""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica"", ""correccion_semantica"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop"", ""stop"", ""stop""]",False,"[""votos_departamento"", ""votos_nacional""]",False,False,multiconjunto: coincide,True,2/2,"[""D13"", ""D20"", ""D06"", ""D18"", ""D10"", ""D08"", ""D19"", ""D26""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D29,C087,desarrollo,alta,"En Ayacucho, ¿en cuántos distritos Juntos por el Perú obtuvo más votos válidos que Fuerza Popular, y en cuántos ocurrió lo contrario?",V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"WITH votos_por_distrito AS (SELECT vd.ubigeo_distrito, COALESCE(SUM(vd.votos_validos) FILTER(WHERE UPPER(co.organizacion_politica) = 'JUNTOS POR EL PERÚ'), 0) AS votos_jpp, COALESCE(SUM(vd.votos_validos) FILTER(WHERE UPPER(co.organizacion_politica) = 'FUERZA POPULAR'), 0) AS votos_fp FROM tesis_onpe.votos_distrito AS vd JOIN tesis_onpe.catalogo_geografia AS cg ON vd.ubigeo_distrito = cg.ubigeo_distrito JOIN tesis_onpe.catalogo_organizacion AS co ON vd.codigo_organizacion = co.codigo_organizacion WHERE UPPER(cg.departamento_nombre) = 'AYACUCHO' AND UPPER(co.organizacion_politica) IN ('JUNTOS POR EL PERÚ', 'FUERZA POPULAR') GROUP BY vd.ubigeo_distrito) SELECT COUNT(*) FILTER(WHERE votos_jpp > votos_fp) AS distritos_jpp_supera_fp, COUNT(*) FILTER(WHERE votos_fp > votos_jpp) AS distritos_fp_supera_jpp FROM votos_por_distrito",True,True,True,True,72,7,True,False,True,True,False,0,0,departamento=AYACUCHO; organizacion=JUNTOS POR EL PERÚ; organizacion=FUERZA POPULAR,53.2332,3,0,7964,3987,,"[{""sql"": ""WITH votos_por_distrito AS (SELECT vd.ubigeo_distrito, COALESCE(SUM(vd.votos_validos) FILTER(WHERE UPPER(co.organizacion_politica) = 'JUNTOS POR EL PERÚ'), 0) AS votos_jpp, COALESCE(SUM(vd.votos_validos) FILTER(WHERE UPPER(co.organizacion_politica) = 'FUERZA POPULAR'), 0) AS votos_fp FROM tesis_onpe.votos_distrito AS vd JOIN tesis_onpe.catalogo_geografia AS cg ON vd.ubigeo_distrito = cg.ubigeo_distrito JOIN tesis_onpe.catalogo_organizacion AS co ON vd.codigo_organizacion = co.codigo_organizacion WHERE UPPER(cg.departamento_nombre) = 'AYACUCHO' AND UPPER(co.organizacion_politica) IN ('JUNTOS POR EL PERÚ', 'FUERZA POPULAR') GROUP BY vd.ubigeo_distrito) SELECT COUNT(*) FILTER(WHERE votos_jpp > votos_fp) AS distritos_jpp_supera_fp, COUNT(*) FILTER(WHERE votos_fp > votos_jpp) AS distritos_fp_supera_jpp FROM votos_por_distrito"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Contar cuántos distritos de Ayacucho tuvieron más votos válidos para Juntos por el Perú que para Fuerza Popular, y cuántos distritos tuvieron más votos válidos para Fuerza Popular que para Juntos por el Perú"",
+  ""granularidad"": ""Dos filas de resumen: una con el conteo de distritos donde JPP > FP y otra con el conteo donde FP > JPP"",
+  ""ambito_geografico"": ""Departamento (Ayacucho), comparando resultados a nivel distrito"",
+  ""filtros"": [
+    ""departamento_nombre = 'AYACUCHO'"",
+    ""organizacion_politica IN ('JUNTOS POR EL PERÚ', 'FUERZA POPULAR')""
+  ],
+  ""metricas"": [
+    ""COUNT(ubigeo_distrito) donde votos_validos(JPP) > votos_validos(FP)"",
+    ""COUNT(ubigeo_distrito) donde votos_validos(FP) > votos_validos(JPP)""
+  ],
+  ""agrupacion"": [
+    ""resultado de la comparación por distrito (JPP supera a FP / FP supera a JPP)""
+  ],
+  ""orden_y_limite"": ""Sin orden ni límite; se esperan exactamente dos filas (una por cada dirección de comparación)"",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_distrito"",
+      ""columnas"": [""ubigeo_distrito"", ""codigo_organizacion"", ""votos_validos""]
+    },
+    {
+      ""tabla"": ""catalogo_geografia"",
+      ""columnas"": [""ubigeo_distrito"", ""departamento_nombre""]
+    },
+    {
+      ""tabla"": ""catalogo_organizacion"",
+      ""columnas"": [""codigo_organizacion"", ""organizacion_politica""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_geografia"", ""catalogo_organizacion"", ""votos_distrito""]",True,False,multiconjunto: coincide,True,3/3,"[""D25"", ""D06"", ""D28"", ""D08"", ""D19"", ""D04"", ""D18"", ""D13""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2
+D30,C093,desarrollo,alta,Compara por departamento a Keiko Fujimori y a Rafael López Aliaga: muestra los votos válidos de cada uno y la diferencia (Fujimori menos López Aliaga). Ordena por departamento.,V2,qwen3.8:27b,Ollama local,True,v4.0,langgraph_v3.0,"SELECT vd.departamento_nombre, SUM(vd.votos_validos) FILTER(WHERE UPPER(co.candidato) = 'KEIKO FUJIMORI') AS votos_validos_fujimori, SUM(vd.votos_validos) FILTER(WHERE UPPER(co.candidato) = 'RAFAEL LÓPEZ ALIAGA') AS votos_validos_lopez_aliaga, SUM(vd.votos_validos) FILTER(WHERE UPPER(co.candidato) = 'KEIKO FUJIMORI') - SUM(vd.votos_validos) FILTER(WHERE UPPER(co.candidato) = 'RAFAEL LÓPEZ ALIAGA') AS diferencia FROM tesis_onpe.votos_departamento AS vd JOIN tesis_onpe.catalogo_organizacion AS co USING (codigo_organizacion) WHERE UPPER(co.candidato) IN ('KEIKO FUJIMORI', 'RAFAEL LÓPEZ ALIAGA') GROUP BY vd.departamento_nombre ORDER BY vd.departamento_nombre",True,True,False,False,72,6,True,False,True,True,False,0,0,candidato=KEIKO SOFIA FUJIMORI HIGUCHI; candidato=RAFAEL BERNARDO LÓPEZ ALIAGA CAZORLA,48.7169,3,0,8187,3698,,"[{""sql"": ""SELECT vd.departamento_nombre, SUM(vd.votos_validos) FILTER(WHERE UPPER(co.candidato) = 'KEIKO FUJIMORI') AS votos_validos_fujimori, SUM(vd.votos_validos) FILTER(WHERE UPPER(co.candidato) = 'RAFAEL LÓPEZ ALIAGA') AS votos_validos_lopez_aliaga, SUM(vd.votos_validos) FILTER(WHERE UPPER(co.candidato) = 'KEIKO FUJIMORI') - SUM(vd.votos_validos) FILTER(WHERE UPPER(co.candidato) = 'RAFAEL LÓPEZ ALIAGA') AS diferencia FROM tesis_onpe.votos_departamento AS vd JOIN tesis_onpe.catalogo_organizacion AS co USING (codigo_organizacion) WHERE UPPER(co.candidato) IN ('KEIKO FUJIMORI', 'RAFAEL LÓPEZ ALIAGA') GROUP BY vd.departamento_nombre ORDER BY vd.departamento_nombre"", ""valid"": true, ""error"": """", ""ejecucion_exitosa"": true}]","{
+  ""objetivo"": ""Comparar por departamento los votos válidos de Keiko Fujimori y Rafael López Aliaga, mostrando la diferencia (Fujimori menos López Aliaga) en cada departamento."",
+  ""granularidad"": ""Una fila por departamento, con los votos válidos de cada candidato y la diferencia en la misma fila."",
+  ""ambito_geografico"": ""departamento"",
+  ""filtros"": [
+    ""candidato = 'Keiko Fujimori' OR candidato = 'Rafael López Aliaga'""
+  ],
+  ""metricas"": [
+    ""votos_validos de Keiko Fujimori (votos_validos_fujimori)"",
+    ""votos_validos de Rafael López Aliaga (votos_validos_lopez_aliaga)"",
+    ""diferencia = votos_validos_fujimori - votos_validos_lopez_aliaga""
+  ],
+  ""agrupacion"": [
+    ""departamento_nombre""
+  ],
+  ""orden_y_limite"": ""ORDER BY departamento_nombre ASC; sin límite; sin empates posibles por ser nombre único de departamento."",
+  ""seleccion_esquema"": [
+    {
+      ""tabla"": ""votos_departamento"",
+      ""columnas"": [""departamento_nombre"", ""codigo_organizacion"", ""votos_validos"", ""ubigeo_departamento""]
+    },
+    {
+      ""tabla"": ""catalogo_organizacion"",
+      ""columnas"": [""codigo_organizacion"", ""candidato""]
+    }
+  ]
+}","[""seleccion_esquema_y_plan"", ""generacion_sql"", ""validacion_sql"", ""ejecucion_postgresql"", ""revision_semantica""]","[""stop"", ""stop"", ""stop""]",False,"[""catalogo_organizacion"", ""votos_departamento""]",False,False,ordenado: filas 0 vs 25 esperadas,False,"0/2; faltan: candidato=KEIKO SOFIA FUJIMORI HIGUCHI, candidato=RAFAEL BERNARDO LOPEZ ALIAGA CAZORLA","[""D04"", ""D18"", ""D09"", ""D12"", ""D13"", ""D25"", ""D02"", ""D21""]",False,,16384,0.0,20261224_020636,2,k8_think1_r2,8,True,2

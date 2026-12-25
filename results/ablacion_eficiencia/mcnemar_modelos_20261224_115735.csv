@@ -1,0 +1,4 @@
+﻿condicion,casos,diferencia_grande_menos_pequeno_pp,ic95_diferencia_inferior_pp,ic95_diferencia_superior_pp,solo_grande,solo_pequeno,valor_p,valor_p_holm
+B0,70,11.43,2.86,20.0,9,1,0.0215,0.0645
+V1,70,8.57,0.0,17.14,8,2,0.1094,0.2188
+V2,70,1.43,-5.71,8.57,4,3,1.0,1.0

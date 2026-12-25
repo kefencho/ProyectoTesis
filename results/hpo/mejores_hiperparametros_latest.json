@@ -1,9 +1,8 @@
 {
-  "run_id": "20261211_004709",
-  "fecha": "2026-12-11T04:12:27",
-  "modelo": "qwen3.8:27b",
+  "run_id": "20261224_020636",
+  "fecha": "2026-12-24T09:23:48",
   "subset": "desarrollo",
-  "preguntas": 24,
+  "preguntas": 30,
   "casos": [
     "D01",
     "D02",
@@ -28,232 +27,333 @@
     "D21",
     "D22",
     "D23",
-    "D24"
+    "D24",
+    "D25",
+    "D26",
+    "D27",
+    "D28",
+    "D29",
+    "D30"
   ],
-  "version_grilla": "hpo_v1_k-think-rondas",
-  "grilla": {
-    "n_ejemplos": [
-      0,
-      3,
-      5,
-      8
-    ],
-    "think": [
-      false,
-      true
-    ],
-    "rondas_correccion_v2": [
-      1,
-      2
-    ]
-  },
+  "version_grilla": "hpo_v2_por-modelo",
   "criterio": {
     "etapa1": "max Execution Accuracy normalizada promedio de B0, V1 y V2 (RONDAS=1); desempate: menor % SQL inválida, luego menor latencia media",
     "etapa2": "max Execution Accuracy normalizada de V2 con el mejor (N_EJEMPLOS, THINK); 2 rondas solo si mejoran estrictamente la Execution Accuracy; empate -> 1 ronda"
   },
   "ganadores": {
-    "N_EJEMPLOS": 5,
-    "THINK": true,
-    "RONDAS_CORRECCION_V2": 1
-  },
-  "texto_para_nb03": "N_EJEMPLOS = 5            # ejemplos few-shot (k)\nTHINK = True              # razonamiento de Qwen (think); SQLCoder no lo admite\nRONDAS_CORRECCION_V2 = 1  # máximo de correcciones en V2 (1 o 2)",
-  "metricas_ganador": {
-    "etapa1": {
-      "config_id": "k5_think1_r1",
-      "n_ejemplos": 5,
-      "think": true,
-      "rondas_v2": 1,
-      "ex_B0_pct": 91.67,
-      "ex_V1_pct": 79.17,
-      "ex_V2_pct": 79.17,
-      "ex_norm_pct": 83.33,
-      "aciertos": "60/72",
-      "ex_estricta_pct": 48.61,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 26.73,
-      "casos": 72
+    "qwen3.8:27b": {
+      "N_EJEMPLOS": 8,
+      "THINK": true,
+      "RONDAS_CORRECCION_V2": 1
     },
-    "etapa2": {
-      "config_id": "k5_think1_r1",
-      "n_ejemplos": 5,
-      "think": true,
-      "rondas_v2": 1,
-      "ex_V2_pct": 79.17,
-      "ex_norm_pct": 79.17,
-      "aciertos": "19/24",
-      "ex_estricta_pct": 41.67,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 44.06,
-      "casos": 24,
-      "origen": "reutilizada de la etapa 1"
+    "gpt-6.2-sol": {
+      "N_EJEMPLOS": 5,
+      "THINK": true,
+      "RONDAS_CORRECCION_V2": 1
     }
   },
-  "configuraciones_etapa1": [
-    {
-      "config_id": "k5_think1_r1",
-      "n_ejemplos": 5,
-      "think": true,
-      "rondas_v2": 1,
-      "ex_B0_pct": 91.67,
-      "ex_V1_pct": 79.17,
-      "ex_V2_pct": 79.17,
-      "ex_norm_pct": 83.33,
-      "aciertos": "60/72",
-      "ex_estricta_pct": 48.61,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 26.73,
-      "casos": 72
+  "texto_para_nb05": {
+    "qwen3.8:27b": "N_EJEMPLOS = 8            # ejemplos few-shot\nTHINK = True              # razonamiento del modelo\nRONDAS_CORRECCION_V2 = 1  # máximo de correcciones en V2",
+    "gpt-6.2-sol": "N_EJEMPLOS = 5            # ejemplos few-shot\nTHINK = True              # razonamiento del modelo\nRONDAS_CORRECCION_V2 = 1  # máximo de correcciones en V2"
+  },
+  "modelos": {
+    "qwen3.8:27b": {
+      "proveedor": "ollama",
+      "grilla": {
+        "n_ejemplos": [
+          0,
+          3,
+          5,
+          8
+        ],
+        "think": [
+          false,
+          true
+        ],
+        "rondas_correccion_v2": [
+          1,
+          2
+        ]
+      },
+      "opciones_generacion": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "num_predict": 8192,
+        "seed": 31,
+        "num_ctx": 16384
+      },
+      "configuraciones_etapa1": [
+        {
+          "config_id": "k8_think1_r1",
+          "n_ejemplos": 8,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_B0_pct": 86.67,
+          "ex_V1_pct": 90.0,
+          "ex_V2_pct": 90.0,
+          "ex_norm_pct": 88.89,
+          "aciertos": "80/90",
+          "ex_estricta_pct": 44.44,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 35.99,
+          "casos": 90
+        },
+        {
+          "config_id": "k5_think1_r1",
+          "n_ejemplos": 5,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_B0_pct": 90.0,
+          "ex_V1_pct": 83.33,
+          "ex_V2_pct": 83.33,
+          "ex_norm_pct": 85.56,
+          "aciertos": "77/90",
+          "ex_estricta_pct": 41.11,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 33.74,
+          "casos": 90
+        },
+        {
+          "config_id": "k3_think1_r1",
+          "n_ejemplos": 3,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_B0_pct": 76.67,
+          "ex_V1_pct": 73.33,
+          "ex_V2_pct": 83.33,
+          "ex_norm_pct": 77.78,
+          "aciertos": "70/90",
+          "ex_estricta_pct": 31.11,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 32.98,
+          "casos": 90
+        },
+        {
+          "config_id": "k5_think0_r1",
+          "n_ejemplos": 5,
+          "think": false,
+          "rondas_v2": 1,
+          "ex_B0_pct": 66.67,
+          "ex_V1_pct": 70.0,
+          "ex_V2_pct": 73.33,
+          "ex_norm_pct": 70.0,
+          "aciertos": "63/90",
+          "ex_estricta_pct": 40.0,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 14.39,
+          "casos": 90
+        },
+        {
+          "config_id": "k0_think1_r1",
+          "n_ejemplos": 0,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_B0_pct": 63.33,
+          "ex_V1_pct": 66.67,
+          "ex_V2_pct": 76.67,
+          "ex_norm_pct": 68.89,
+          "aciertos": "62/90",
+          "ex_estricta_pct": 18.89,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 31.86,
+          "casos": 90
+        },
+        {
+          "config_id": "k8_think0_r1",
+          "n_ejemplos": 8,
+          "think": false,
+          "rondas_v2": 1,
+          "ex_B0_pct": 66.67,
+          "ex_V1_pct": 66.67,
+          "ex_V2_pct": 70.0,
+          "ex_norm_pct": 67.78,
+          "aciertos": "61/90",
+          "ex_estricta_pct": 42.22,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 14.27,
+          "casos": 90
+        },
+        {
+          "config_id": "k3_think0_r1",
+          "n_ejemplos": 3,
+          "think": false,
+          "rondas_v2": 1,
+          "ex_B0_pct": 56.67,
+          "ex_V1_pct": 63.33,
+          "ex_V2_pct": 56.67,
+          "ex_norm_pct": 58.89,
+          "aciertos": "53/90",
+          "ex_estricta_pct": 32.22,
+          "sql_invalida_pct": 1.11,
+          "errores_infra": 1,
+          "latencia_media_s": 13.47,
+          "casos": 90
+        },
+        {
+          "config_id": "k0_think0_r1",
+          "n_ejemplos": 0,
+          "think": false,
+          "rondas_v2": 1,
+          "ex_B0_pct": 40.0,
+          "ex_V1_pct": 46.67,
+          "ex_V2_pct": 46.67,
+          "ex_norm_pct": 44.44,
+          "aciertos": "40/90",
+          "ex_estricta_pct": 17.78,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 12.88,
+          "casos": 90
+        }
+      ],
+      "configuraciones_etapa2": [
+        {
+          "config_id": "k8_think1_r1",
+          "n_ejemplos": 8,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_V2_pct": 90.0,
+          "ex_norm_pct": 90.0,
+          "aciertos": "27/30",
+          "ex_estricta_pct": 30.0,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 60.9,
+          "casos": 30,
+          "origen": "reutilizada de la etapa 1"
+        },
+        {
+          "config_id": "k8_think1_r2",
+          "n_ejemplos": 8,
+          "think": true,
+          "rondas_v2": 2,
+          "ex_V2_pct": 90.0,
+          "ex_norm_pct": 90.0,
+          "aciertos": "27/30",
+          "ex_estricta_pct": 30.0,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 61.76,
+          "casos": 30,
+          "origen": "corrida en la etapa 2"
+        }
+      ],
+      "costo_usd": null
     },
-    {
-      "config_id": "k3_think1_r1",
-      "n_ejemplos": 3,
-      "think": true,
-      "rondas_v2": 1,
-      "ex_B0_pct": 87.5,
-      "ex_V1_pct": 79.17,
-      "ex_V2_pct": 79.17,
-      "ex_norm_pct": 81.94,
-      "aciertos": "59/72",
-      "ex_estricta_pct": 44.44,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 26.8,
-      "casos": 72
-    },
-    {
-      "config_id": "k8_think1_r1",
-      "n_ejemplos": 8,
-      "think": true,
-      "rondas_v2": 1,
-      "ex_B0_pct": 83.33,
-      "ex_V1_pct": 79.17,
-      "ex_V2_pct": 79.17,
-      "ex_norm_pct": 80.56,
-      "aciertos": "58/72",
-      "ex_estricta_pct": 44.44,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 27.69,
-      "casos": 72
-    },
-    {
-      "config_id": "k3_think0_r1",
-      "n_ejemplos": 3,
-      "think": false,
-      "rondas_v2": 1,
-      "ex_B0_pct": 62.5,
-      "ex_V1_pct": 62.5,
-      "ex_V2_pct": 62.5,
-      "ex_norm_pct": 62.5,
-      "aciertos": "45/72",
-      "ex_estricta_pct": 41.67,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 8.8,
-      "casos": 72
-    },
-    {
-      "config_id": "k5_think0_r1",
-      "n_ejemplos": 5,
-      "think": false,
-      "rondas_v2": 1,
-      "ex_B0_pct": 66.67,
-      "ex_V1_pct": 58.33,
-      "ex_V2_pct": 62.5,
-      "ex_norm_pct": 62.5,
-      "aciertos": "45/72",
-      "ex_estricta_pct": 41.67,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 9.35,
-      "casos": 72
-    },
-    {
-      "config_id": "k0_think1_r1",
-      "n_ejemplos": 0,
-      "think": true,
-      "rondas_v2": 1,
-      "ex_B0_pct": 54.17,
-      "ex_V1_pct": 62.5,
-      "ex_V2_pct": 70.83,
-      "ex_norm_pct": 62.5,
-      "aciertos": "45/72",
-      "ex_estricta_pct": 23.61,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 25.91,
-      "casos": 72
-    },
-    {
-      "config_id": "k8_think0_r1",
-      "n_ejemplos": 8,
-      "think": false,
-      "rondas_v2": 1,
-      "ex_B0_pct": 58.33,
-      "ex_V1_pct": 62.5,
-      "ex_V2_pct": 62.5,
-      "ex_norm_pct": 61.11,
-      "aciertos": "44/72",
-      "ex_estricta_pct": 36.11,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 8.95,
-      "casos": 72
-    },
-    {
-      "config_id": "k0_think0_r1",
-      "n_ejemplos": 0,
-      "think": false,
-      "rondas_v2": 1,
-      "ex_B0_pct": 37.5,
-      "ex_V1_pct": 45.83,
-      "ex_V2_pct": 45.83,
-      "ex_norm_pct": 43.06,
-      "aciertos": "31/72",
-      "ex_estricta_pct": 18.06,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 8.84,
-      "casos": 72
+    "gpt-6.2-sol": {
+      "proveedor": "openai",
+      "grilla": {
+        "n_ejemplos": [
+          0,
+          3,
+          5,
+          8
+        ],
+        "think": [
+          true
+        ],
+        "rondas_correccion_v2": [
+          1
+        ]
+      },
+      "opciones_generacion": {
+        "temperature": null,
+        "top_p": null,
+        "reasoning_effort": "high",
+        "max_output_tokens": 8192
+      },
+      "configuraciones_etapa1": [
+        {
+          "config_id": "k5_think1_r1",
+          "n_ejemplos": 5,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_B0_pct": 86.67,
+          "ex_V1_pct": 86.67,
+          "ex_V2_pct": 86.67,
+          "ex_norm_pct": 86.67,
+          "aciertos": "78/90",
+          "ex_estricta_pct": 18.89,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 10.32,
+          "casos": 90
+        },
+        {
+          "config_id": "k3_think1_r1",
+          "n_ejemplos": 3,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_B0_pct": 86.67,
+          "ex_V1_pct": 80.0,
+          "ex_V2_pct": 86.67,
+          "ex_norm_pct": 84.44,
+          "aciertos": "76/90",
+          "ex_estricta_pct": 18.89,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 10.44,
+          "casos": 90
+        },
+        {
+          "config_id": "k8_think1_r1",
+          "n_ejemplos": 8,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_B0_pct": 86.67,
+          "ex_V1_pct": 83.33,
+          "ex_V2_pct": 80.0,
+          "ex_norm_pct": 83.33,
+          "aciertos": "75/90",
+          "ex_estricta_pct": 20.0,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 10.21,
+          "casos": 90
+        },
+        {
+          "config_id": "k0_think1_r1",
+          "n_ejemplos": 0,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_B0_pct": 83.33,
+          "ex_V1_pct": 83.33,
+          "ex_V2_pct": 83.33,
+          "ex_norm_pct": 83.33,
+          "aciertos": "75/90",
+          "ex_estricta_pct": 16.67,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 11.13,
+          "casos": 90
+        }
+      ],
+      "configuraciones_etapa2": [
+        {
+          "config_id": "k5_think1_r1",
+          "n_ejemplos": 5,
+          "think": true,
+          "rondas_v2": 1,
+          "ex_V2_pct": 86.67,
+          "ex_norm_pct": 86.67,
+          "aciertos": "26/30",
+          "ex_estricta_pct": 13.33,
+          "sql_invalida_pct": 0.0,
+          "errores_infra": 0,
+          "latencia_media_s": 14.63,
+          "casos": 30,
+          "origen": "reutilizada de la etapa 1"
+        }
+      ],
+      "costo_usd": 6.3418
     }
-  ],
-  "configuraciones_etapa2": [
-    {
-      "config_id": "k5_think1_r1",
-      "n_ejemplos": 5,
-      "think": true,
-      "rondas_v2": 1,
-      "ex_V2_pct": 79.17,
-      "ex_norm_pct": 79.17,
-      "aciertos": "19/24",
-      "ex_estricta_pct": 41.67,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 44.06,
-      "casos": 24,
-      "origen": "reutilizada de la etapa 1"
-    },
-    {
-      "config_id": "k5_think1_r2",
-      "n_ejemplos": 5,
-      "think": true,
-      "rondas_v2": 2,
-      "ex_V2_pct": 79.17,
-      "ex_norm_pct": 79.17,
-      "aciertos": "19/24",
-      "ex_estricta_pct": 41.67,
-      "sql_invalida_pct": 0.0,
-      "errores_infra": 0,
-      "latencia_media_s": 44.94,
-      "casos": 24,
-      "origen": "corrida en la etapa 2"
-    }
-  ],
-  "temperatura": 0.0,
-  "num_ctx": 8192,
+  },
   "timeout_llm_segundos": 600,
   "few_shot": {
     "fuente": "solo desarrollo",
@@ -262,8 +362,8 @@
   "version_prompt": "v4.0",
   "version_pipeline": "langgraph_v3.0",
   "archivos": {
-    "etapa1": "C:\\Users\\Kencho\\Desktop\\MaestriaIA\\Trabajo Investigacion II\\Repositorio\\ProyectoTesis\\results\\hpo\\hpo_etapa1_20261211_004709.csv",
-    "etapa2": "C:\\Users\\Kencho\\Desktop\\MaestriaIA\\Trabajo Investigacion II\\Repositorio\\ProyectoTesis\\results\\hpo\\hpo_etapa2_20261211_004709.csv"
+    "etapa1": "C:\\Users\\Kencho\\Desktop\\MaestriaIA\\Trabajo Investigacion II\\Repositorio\\ProyectoTesis\\results\\hpo\\hpo_etapa1_20261224_020636.csv",
+    "etapa2": "C:\\Users\\Kencho\\Desktop\\MaestriaIA\\Trabajo Investigacion II\\Repositorio\\ProyectoTesis\\results\\hpo\\hpo_etapa2_20261224_020636.csv"
   },
   "nota": "Con pocas preguntas, una pregunta equivale a 100/n pp; diferencias de 1-2 aciertos no son concluyentes."
 }

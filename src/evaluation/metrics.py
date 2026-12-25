@@ -256,7 +256,8 @@ def resumir_corrida(df):
 
     Incluye validez, ejecución, EX estricta y normalizada (también sin los casos
     con error de infraestructura), errores de infraestructura, tiempo medio,
-    llamadas, tokens y respaldos al esquema completo.
+    llamadas, tokens y respaldos al esquema completo. El porcentaje de entidades
+    identificadas se calcula solo sobre las preguntas que nombran entidades.
     """
     import pandas as pd
 
@@ -266,6 +267,8 @@ def resumir_corrida(df):
         for nivel, s in niveles:
             n = len(s)
             sin_infra = s[~s["error_infraestructura"].astype(bool)]
+            entidades = (s["entidades_identificadas"].dropna().astype(str).str.lower()
+                         if "entidades_identificadas" in s else pd.Series(dtype=str))
             filas.append({
                 "modelo": modelo, "condicion": condicion, "dificultad": nivel, "casos": n,
                 "sql_validas_pct": round(100 * s["sql_valido"].astype(bool).mean(), 2),
@@ -276,6 +279,9 @@ def resumir_corrida(df):
                                                  if len(sin_infra) else float("nan")),
                 "aciertos_normalizados": int(s["resultado_equivalente"].astype(bool).sum()),
                 "aciertos_estrictos": int(s["resultado_equivalente_estricto"].astype(bool).sum()),
+                "preguntas_con_entidad": len(entidades),
+                "entidades_identificadas_pct": (round(100 * entidades.eq("true").mean(), 2)
+                                                if len(entidades) else float("nan")),
                 "errores_infraestructura": int(s["error_infraestructura"].astype(bool).sum()),
                 "tiempo_medio_s": round(s["tiempo_segundos"].astype(float).mean(), 2),
                 "llamadas_modelo": int(s["llamadas_modelo"].sum()),
@@ -284,3 +290,111 @@ def resumir_corrida(df):
                 "respaldos_esquema_completo": int(s["respaldo_esquema_completo"].astype(bool).sum()),
             })
     return pd.DataFrame(filas)
+
+
+# Identificación de entidades (objetivo específico 1). Una entidad esperada se
+# escribe nivel=VALOR y las entidades se separan con "; ". La SQL generada
+# identifica una entidad si la compara (=, IN o LIKE/ILIKE) contra una columna
+# de ese nivel; las comparaciones negadas no valen. Mayúsculas y tildes no
+# cuentan. En LIKE basta que el patrón, sin comodines, tenga al menos 4
+# caracteres y esté contenido en el nombre esperado.
+NIVELES_ENTIDAD = {
+    "distrito": ("distrito_nombre",),
+    "provincia": ("provincia_nombre",),
+    "departamento": ("departamento_nombre",),
+    "organizacion": ("organizacion_politica",),
+    "candidato": ("candidato",),
+}
+
+
+def _normalizar_nombre(texto):
+    t = unicodedata.normalize("NFKD", str(texto or "").upper())
+    return " ".join("".join(ch for ch in t if not unicodedata.combining(ch)).split())
+
+
+def parsear_entidades(texto):
+    """Convierte "distrito=JAÉN; departamento=CAJAMARCA" en [("distrito", "JAEN"), ...]."""
+    entidades = []
+    for parte in str(texto or "").split(";"):
+        if "=" in parte:
+            nivel, valor = parte.split("=", 1)
+            entidades.append((nivel.strip().lower(), _normalizar_nombre(valor)))
+    return entidades
+
+
+def _sin_cast(nodo):
+    """Expresión que está dentro de uno o varios casts ('x'::text, CAST('x' AS varchar))."""
+    while isinstance(nodo, exp.Cast):
+        nodo = nodo.this
+    return nodo
+
+
+def _columna_base(nodo):
+    """Nombre de la columna dentro de UPPER(), LOWER(), TRIM(), unaccent() o un cast."""
+    nodo = _sin_cast(nodo)
+    while nodo is not None and not isinstance(nodo, exp.Column):
+        hijos = [h for h in nodo.iter_expressions() if isinstance(h, exp.Expression)]
+        if len(hijos) != 1:
+            return None
+        nodo = _sin_cast(hijos[0])
+    return nodo.name.lower() if isinstance(nodo, exp.Column) else None
+
+
+def _filtros_sql(sql):
+    """Pares (columna, literal, es_patron) de las comparaciones no negadas de la SQL."""
+    try:
+        arbol = sqlglot.parse_one(sql, read="postgres")
+    except Exception:
+        return []
+    filtros = []
+    for nodo in arbol.find_all(exp.EQ, exp.In, exp.Like, exp.ILike):
+        padre = nodo.parent
+        while isinstance(padre, exp.Paren):
+            padre = padre.parent
+        if isinstance(padre, exp.Not) or nodo.args.get("negate"):
+            continue
+        if isinstance(nodo, exp.In):
+            columna = _columna_base(nodo.this)
+            literales = [e for e in map(_sin_cast, nodo.expressions) if isinstance(e, exp.Literal) and e.is_string]
+            filtros += [(columna, l.this, False) for l in literales]
+            continue
+        izquierda, derecha = nodo.this, nodo.expression
+        for lado_columna, lado_literal in ((izquierda, derecha), (derecha, izquierda)):
+            literal = _sin_cast(lado_literal)
+            while literal is not None and not isinstance(literal, exp.Literal):
+                hijos = [h for h in literal.iter_expressions() if isinstance(h, exp.Expression)]
+                literal = _sin_cast(hijos[0]) if len(hijos) == 1 else None
+            if isinstance(literal, exp.Literal) and literal.is_string:
+                columna = _columna_base(lado_columna)
+                if columna:
+                    filtros.append((columna, literal.this, isinstance(nodo, (exp.Like, exp.ILike))))
+    return filtros
+
+
+def entidades_identificadas(sql_generado, entidades_esperadas):
+    """Devuelve (todas_identificadas, detalle) o (None, "") si la pregunta no nombra entidades."""
+    esperadas = parsear_entidades(entidades_esperadas)
+    if not esperadas:
+        return None, ""
+    filtros = _filtros_sql(sql_generado or "")
+    faltantes = []
+    for nivel, valor in esperadas:
+        columnas = NIVELES_ENTIDAD.get(nivel, ())
+        encontrada = False
+        for columna, literal, es_patron in filtros:
+            if columna not in columnas:
+                continue
+            texto = _normalizar_nombre(literal)
+            if es_patron:
+                nucleo = texto.replace("%", " ").replace("_", " ").strip()
+                nucleo = " ".join(nucleo.split())
+                encontrada = len(nucleo) >= 4 and nucleo in valor
+            else:
+                encontrada = texto == valor
+            if encontrada:
+                break
+        if not encontrada:
+            faltantes.append(f"{nivel}={valor}")
+    total = len(esperadas)
+    detalle = f"{total - len(faltantes)}/{total}" + (f"; faltan: {', '.join(faltantes)}" if faltantes else "")
+    return not faltantes, detalle

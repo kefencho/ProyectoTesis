@@ -1,0 +1,2 @@
+﻿modelo,categoria_mitigada,casos,execution_accuracy_antes_pct,execution_accuracy_despues_pct,diferencia_pp,ic95_diferencia_inferior_pp,ic95_diferencia_superior_pp,fallos_categoria_antes,fallos_categoria_despues,solo_antes,solo_despues,valor_p_mcnemar
+qwen3.8:27b,valores de columna distintos,70,91.43,84.29,-7.14,-15.71,1.43,3,7,8,3,0.2266

@@ -1,0 +1,7 @@
+﻿slice,casos,execution_accuracy_pct_antes,execution_accuracy_pct_despues,diferencia_pp
+Todas las preguntas,70,91.43,84.29,-7.14
+Dificultad alta,32,84.38,84.38,0.0
+Pide un orden explícito,18,94.44,77.78,-16.66
+4 o más columnas esperadas,17,100.0,88.24,-11.76
+3 o más tablas en la referencia,29,89.66,75.86,-13.8
+Usa funciones de ventana,15,93.33,93.33,0.0
